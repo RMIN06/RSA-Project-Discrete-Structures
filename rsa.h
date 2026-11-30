@@ -1,7 +1,6 @@
 #pragma once
 
-#include <stdexcept>
-#include <string>
+#include <iostream>
 
 typedef unsigned long long uint64;
 

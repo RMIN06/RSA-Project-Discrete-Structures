@@ -1,14 +1,11 @@
 #include "rsa.h"
 
-#include <cctype>
-#include <iostream>
-#include <limits>
-
 int main() {
     uint64 n;
     uint64 d;
     uint64 e;
     int k;
+    std::string rest_of_line;
     while (true) {
         std::cout << "Enter p q e: ";
         uint64 p;
@@ -18,11 +15,11 @@ int main() {
                 return 0;
             }
             std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::getline(std::cin, rest_of_line);
             std::cout << "Enter three integers.\n";
             continue;
         }
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::getline(std::cin, rest_of_line);
 
         try {
             generate_keys(p, q, e, n, d);
@@ -44,9 +41,11 @@ int main() {
     }
 
     std::string cleaned;
-    for (unsigned char character : message) {
-        if (std::isalpha(character)) {
-            cleaned += static_cast<char>(std::toupper(character));
+    for (char character : message) {
+        if (character >= 'A' && character <= 'Z') {
+            cleaned += character;
+        } else if (character >= 'a' && character <= 'z') {
+            cleaned += static_cast<char>('A' + (character - 'a'));
         }
     }
     std::cout << "Cleaned: " << cleaned << '\n';

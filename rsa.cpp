@@ -1,8 +1,5 @@
 #include "rsa.h"
 
-#include <cctype>
-#include <vector>
-
 uint64 mul_mod(uint64 a, uint64 b, uint64 m) {
     if (m == 0) {
         throw std::invalid_argument("zero modulus");
@@ -48,9 +45,11 @@ uint64 gcd(uint64 a, uint64 b) {
 }
 
 long long extended_gcd(long long a, long long b, long long &s, long long &t) {
-    std::vector<long long> quotients;
+    // Consecutive Fibonacci numbers give the worst case. F(94) exceeds 64 bits.
+    long long quotients[96];
+    int count = 0;
     while (b != 0) {
-        quotients.push_back(a / b);
+        quotients[count++] = a / b;
         long long remainder = a % b;
         a = b;
         b = remainder;
@@ -59,9 +58,10 @@ long long extended_gcd(long long a, long long b, long long &s, long long &t) {
     // Start with gcd = 1 * a + 0 * b, then undo the divisions.
     s = 1;
     t = 0;
-    for (auto quotient = quotients.rbegin(); quotient != quotients.rend(); ++quotient) {
+    while (count > 0) {
+        long long quotient = quotients[--count];
         long long previous_t = t;
-        t = s - *quotient * t;
+        t = s - quotient * t;
         s = previous_t;
     }
     return a;
@@ -148,9 +148,11 @@ int block_size(uint64 n) {
 std::string encrypt_text(const std::string &text, uint64 n, uint64 e) {
     int k = block_size(n);
     std::string cleaned;
-    for (unsigned char character : text) {
-        if (std::isalpha(character)) {
-            cleaned += static_cast<char>(std::toupper(character));
+    for (char character : text) {
+        if (character >= 'A' && character <= 'Z') {
+            cleaned += character;
+        } else if (character >= 'a' && character <= 'z') {
+            cleaned += static_cast<char>('A' + (character - 'a'));
         }
     }
     while (cleaned.size() % k != 0) {

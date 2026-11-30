@@ -1,7 +1,5 @@
 #include "rsa.h"
 
-#include <iostream>
-
 int main() {
     const uint64 n = 1000036000099ULL;
     const uint64 e = 65537;
