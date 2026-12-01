@@ -258,9 +258,8 @@ export function createPhotoWorld(stage, reduced, onType) {
     stage.dataset.vaultOpening="true";
     status.textContent="DISENGAGING LOCKING BOLTS";
     action=gsap.timeline();
-    action.to(wheel,{rotation:110,duration:duration(.75),ease:"power2.inOut"},0)
-      .to(door,{x:-3,duration:duration(.06),repeat:reduced.matches?0:5,yoyo:true},duration(.5))
-      .to(door,{rotationY: -108,x:0,filter:"brightness(.4)",duration:duration(1.65),ease:"power2.inOut"},duration(.85))
+    action.to(wheel,{rotation:60,duration:duration(.8),ease:"power2.inOut"},0)
+      .to(door,{rotationY:-82,x:0,filter:"brightness(.6)",duration:duration(1.65),ease:"power2.inOut"},duration(.95))
       .to(vault,{scale:1.02,xPercent:0,duration:duration(1.4),ease:"power2.inOut"},duration(2.25))
       .to(stage.querySelector(".vault-room"),{scale:1.06,duration:duration(.9),ease:"power2.in"},duration(2.2))
       .to(flash,{opacity:reduced.matches?0:1,duration:duration(.65),ease:"power2.inOut"},duration(2.45));
