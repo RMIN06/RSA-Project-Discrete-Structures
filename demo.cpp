@@ -1,6 +1,7 @@
 #include "rsa.h"
 
 int main() {
+    // First, ask for two primes and the public exponent.
     unsigned long long n;
     unsigned long long d;
     unsigned long long e;
@@ -15,6 +16,7 @@ int main() {
                 return 0;
             }
             cin.clear();
+            // Remove the invalid input before asking again.
             getline(cin, rest_of_line);
             cout << "Enter three integers.\n";
             continue;
@@ -25,8 +27,9 @@ int main() {
             generate_keys(p, q, e, n, d);
             k = block_size(n);
             break;
-        } catch (const invalid_argument &ex) {
-            cout << ex.what() << '\n';
+        } catch (const invalid_argument &error) {
+            // Show the reason the key was rejected.
+            cout << error.what() << '\n';
         }
     }
 
@@ -40,30 +43,38 @@ int main() {
         return 0;
     }
 
-    string cleaned;
-    for (char character : message) {
+    // Keep letters only and change them to upper case.
+    string cleaned = "";
+    int message_length = message.length();
+    for (int i = 0; i < message_length; i = i + 1) {
+        char character = message[i];
+        if (character >= 'a' && character <= 'z') {
+            character = character - 'a' + 'A';
+        }
         if (character >= 'A' && character <= 'Z') {
-            cleaned += character;
-        } else if (character >= 'a' && character <= 'z') {
-            cleaned += static_cast<char>('A' + (character - 'a'));
+            cleaned = cleaned + character;
         }
     }
     cout << "Cleaned: " << cleaned << '\n';
     while (cleaned.size() % k != 0) {
-        cleaned += 'X';
+        cleaned = cleaned + 'X';
     }
 
     cout << "Plaintext blocks:";
-    for (string::size_type i = 0; i < cleaned.size(); i += k) {
+    int cleaned_length = cleaned.length();
+    for (int i = 0; i < cleaned_length; i = i + k) {
         unsigned long long M = 0;
-        for (int j = 0; j < k; ++j) {
-            M = M * 100 + (cleaned[i + j] - 'A');
+        for (int j = 0; j < k; j = j + 1) {
+            int letter_number = cleaned[i + j] - 'A';
+            M = M * 100 + letter_number;
         }
         cout << ' ' << M;
     }
     cout << '\n';
 
     string ciphertext = encrypt_text(message, n, e);
+    string recovered_message = decrypt_text(ciphertext, n, d);
     cout << "Ciphertext: " << ciphertext << '\n';
-    cout << "Decrypted: " << decrypt_text(ciphertext, n, d) << '\n';
+    cout << "Decrypted: " << recovered_message << '\n';
+    return 0;
 }
