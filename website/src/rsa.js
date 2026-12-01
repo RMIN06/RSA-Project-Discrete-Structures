@@ -1,12 +1,11 @@
-export const demoKey = { p: 43n, q: 59n, e: 13n };
-export const toy = {
+export const assignmentIntercept = {
   n: 1000036000099n,
   e: 65537n,
-  factors: [1000003n, 1000033n],
   ciphertext: "0614157364221 0502078796304 0031583460315"
 };
 
-function multiplyMod(a, b, modulus) {
+export function multiplyMod(a, b, modulus) {
+  if(modulus<=0n) throw new Error("Modulus must be positive.");
   a %= modulus;
   b %= modulus;
   let result = 0n;
@@ -18,6 +17,7 @@ function multiplyMod(a, b, modulus) {
 }
 
 export function powerMod(base, exponent, modulus) {
+  if(modulus<=0n || exponent<0n || base<0n) throw new Error("Use a nonnegative base and exponent with a positive modulus.");
   let x = 1n % modulus;
   let power = base % modulus;
   for (; exponent > 0n; exponent /= 2n) {
@@ -28,6 +28,7 @@ export function powerMod(base, exponent, modulus) {
 }
 
 export function inverse(a, m) {
+  if(a<0n || m<=1n) throw new Error("Use a nonnegative value and modulus greater than one.");
   const modulus = m;
   const quotients = [];
   while (m !== 0n) {
@@ -86,6 +87,7 @@ export function encode(message, key) {
 }
 
 export function encrypt(values, { e, n }) {
+  if(values.some(value=>value<0n||value>=n)) throw new Error("Each plaintext block must be nonnegative and smaller than n.");
   return values.map(value => String(powerMod(value, e, n)).padStart(String(n).length, "0")).join(" ");
 }
 
