@@ -5,13 +5,13 @@ body{background:#0c0909}.mast{background:#100c0b;border-bottom-color:#7c252340}.
 button:not(:disabled),button:not(:disabled) *{cursor:var(--lens)!important}button:disabled{cursor:not-allowed!important}
 .stage[data-scene=vault] .scene-copy{top:29%;left:5%;width:42%;max-width:42%}
 .stage[data-scene=vault] h1{font:400 clamp(1.4rem,3.5vw,4.5rem)/1.15 Nosifer,Impact,fantasy;letter-spacing:-.035em;max-width:none;text-wrap:initial}
-.horror-title{display:block;position:relative;color:#cc302c;text-shadow:0 2px 0 #58080b,0 4px 0 #250305,0 0 24px #78080760}
+.horror-title{display:block;position:relative;color:var(--ink);text-shadow:0 2px 0 #4a4438,0 4px 0 #171511,0 0 24px #e2d5ae20}
 .horror-word{position:relative;display:block;width:max-content;max-width:100%;animation:haunted-ink 8.7s infinite;transform-origin:0 50%}
-.horror-word:nth-child(2){font-size:1.6em;letter-spacing:-.035em;margin-top:.12em;animation-delay:-3.6s;color:#b32125}
-.horror-word::after{content:attr(data-echo);position:absolute;inset:0;color:#e86656;opacity:0;clip-path:inset(58% 0 22%);pointer-events:none;animation:ink-echo 9.3s infinite}
+.horror-word:nth-child(2){font-size:1.6em;letter-spacing:-.035em;margin-top:.12em;animation-delay:-3.6s;color:var(--teal)}
+.horror-word::after{content:attr(data-echo);position:absolute;inset:0;color:var(--ink);opacity:0;clip-path:inset(58% 0 22%);pointer-events:none;animation:ink-echo 9.3s infinite}
 .horror-word:nth-child(2)::after{animation-delay:-4.1s}
-.horror-word i{position:absolute;top:69%;left:18%;width:3px;height:clamp(16px,2.8vw,38px);border-radius:35% 35% 70% 70%;background:linear-gradient(#b32125,#730a12);transform-origin:50% 0;opacity:.9;animation:ink-bleed 5.8s ease-in-out infinite}
-.horror-word i::after{content:"";position:absolute;left:-1px;bottom:-4px;width:5px;height:8px;border-radius:60% 60% 50% 50%;background:#9c1420;animation:falling-blood 5.8s ease-in infinite}
+.horror-word i{position:absolute;top:69%;left:18%;width:3px;height:clamp(16px,2.8vw,38px);border-radius:35% 35% 70% 70%;background:linear-gradient(var(--teal),#8b7d62);transform-origin:50% 0;opacity:.9;animation:ink-bleed 5.8s ease-in-out infinite}
+.horror-word i::after{content:"";position:absolute;left:-1px;bottom:-4px;width:5px;height:8px;border-radius:60% 60% 50% 50%;background:var(--teal);animation:falling-blood 5.8s ease-in infinite}
 .horror-word i:nth-of-type(2){left:61%;height:clamp(12px,2.1vw,28px);animation-delay:-2.2s}.horror-word i:nth-of-type(3){left:89%;height:clamp(9px,1.6vw,22px);animation-delay:-4.3s}
 .horror-word i:nth-of-type(2)::after{animation-delay:-2.2s}.horror-word i:nth-of-type(3)::after{animation-delay:-4.3s}
 .stage[data-scene=vault] #hotspot{top:66%!important;left:5%!important;transform:none!important}

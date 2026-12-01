@@ -80,7 +80,7 @@ Image-edit prompt used:
 
 ## Horror interactions and drawer camera
 
-The landing title reads Investigation Locker in self-hosted Nosifer, with irregular ink flicker,
+The landing title reads Investigation Locker in self-hosted Nosifer, using ivory and parchment tones with irregular ink flicker,
 displaced text echoes and slow blood drips. Nine placements use the supplied
 blood texture. Buttons reveal blood-stained metal on hover; every enabled button
 uses a native magnifying-glass cursor. Clicks briefly reveal a pooled blood mark
