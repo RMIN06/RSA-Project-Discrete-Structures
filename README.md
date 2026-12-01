@@ -1,6 +1,6 @@
 # RSA Project
 
-Part A works through the number theory by hand. Part B implements the same
+Part A was done and submitted to teacher and was done by hand. Part B implements the same
 operations in C++17: modular arithmetic, the Euclidean algorithm, modular
 inverses, and RSA encryption and decryption.
 
