@@ -13,7 +13,7 @@
   <a class="skip" href="#mission">Skip to case controls</a>
   <header class="mast">
     <a class="brand" href="#vault"><i aria-hidden="true">R</i><span>INVESTIGATION <b>LOCKER</b></span></a>
-    <div class="case-id">CRYPTOGRAPHY DIVISION / RSA</div>
+    <div class="case-id"><span>Muhammad Ibrahim</span><i>×</i><span>Hassaan Sajid</span></div>
     <button class="audio" id="sound" type="button" aria-pressed="true"><i aria-hidden="true">▂▅▃</i><span>Sound on</span></button>
   </header>
   <main>
@@ -44,9 +44,16 @@
           <img src="photos/desk.jpg" alt="Photographed filing drawers" draggable="false">
           <span class="drawer-tag">KEY MATERIAL</span>
         </button>
-        <button type="button" class="photo-prop phone-prop" data-object="phone" aria-label="Inspect the photographed telephone">
-          <img src="photos/desk.jpg" alt="Photographed rotary telephone" draggable="false">
-        </button>
+        <div class="phone-rig">
+          <button type="button" class="photo-prop phone-prop" data-object="phone" aria-label="Answer the photographed telephone">
+            <img class="phone-body" src="photos/evidence-phone.jpg" alt="Rotary telephone supplied for the investigation" draggable="false">
+            <img class="phone-dial" src="photos/evidence-phone.jpg" alt="" draggable="false" aria-hidden="true">
+            <span class="dial-number" aria-hidden="true"></span>
+            <img class="phone-receiver" src="photos/evidence-phone.jpg" alt="" draggable="false" aria-hidden="true">
+          </button>
+          <div class="phone-waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="signal-slip" hidden><small id="signal-label">INCOMING</small><pre id="signal-lines"></pre><span id="signal-stamp"></span></div>
         <div class="object-caption" id="object-caption"></div>
       </div>
       <div class="process-slip" hidden aria-hidden="true"><small>RSA / EVIDENCE TRANSFER</small><b class="slip-input"></b><b class="slip-output"></b><span class="seal" hidden></span></div>

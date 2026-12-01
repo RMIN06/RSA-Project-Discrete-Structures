@@ -8,7 +8,7 @@ const worked = source + "/blob/570e210a21ef1b814fbca257856d417e84b5365a/output/p
 const readme = source + "/blob/3ecffafb9e9611e9a7b898c69afca419222f78eb/README.md";
 
 const chapters = {
-  vault: "Every lock<br>leaves a clue.", notes: "Follow the paper trail.", key: "Forge the key.",
+  vault: "Case 3233.", notes: "Follow the paper trail.", key: "Forge the key.",
   encrypt: "Seal the message.", decrypt: "Recover the truth.", intercept: "Trace the signal.", debrief: "Case closed."
 };
 
@@ -30,7 +30,7 @@ const controls = document.querySelector("#controls");
 const hotspot = document.querySelector("#hotspot");
 const soundButton = document.querySelector("#sound");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const world = createPhotoWorld(stage, reduced, () => playSound("click"));
+const world = createPhotoWorld(stage, reduced, kind => playSound(kind || "click"));
 const tray = document.querySelector("#mission");
 const dossierContent = document.querySelector("#dossier-content");
 const veil = document.querySelector("#dossier-veil");
@@ -92,7 +92,7 @@ function playSound(kind = "click") {
     tap.connect(filter).connect(envelope).connect(audioBus);
     tap.start(now);
     const tones = {
-      click: [220], open: [110,165], vault: [61, 88, 53], transfer: [128, 190, 280], reveal: [165, 247, 330]
+      click: [220], open: [110,165], vault: [61, 88, 53], transfer: [128, 190, 280], reveal: [165, 247, 330], ring: [440,480,440,480], dial: [270,210]
     };
     for (const [i, frequency] of tones[kind].entries()) {
       const oscillator = audio.createOscillator();
@@ -171,7 +171,7 @@ function actionLabel() {
     key: key ? "Cipher chamber" : "Assemble",
     encrypt: ciphertext ? "To decryption" : encoded ? "Encrypt" : "Encode",
     decrypt: decrypted ? "To intercept" : "Decrypt",
-    intercept: ["Find factors", "Find d", "Decrypt", "Close case"][clue],
+    intercept: ["Answer · find factors", "Dial · find d", "Listen · decrypt", "Close case"][clue],
     debrief: "Replay"
   }[active];
 }
@@ -295,7 +295,7 @@ function show(id, focus = true) {
   if (id === "key") world.setKey(key);
   if (id === "encrypt") world.setPackets(encoded?.values[0]?.toString(), ciphertext.split(" ")[0]);
   if (id === "decrypt") world.setPackets(decryptInput.trim().split(/\s+/)[0], decrypted?.groups[0]);
-  if (id === "intercept") world.setSignal(clue);
+  if (id === "intercept") world.setSignal(clue, signalEvidence());
   if (id === "debrief") world.pulse("close");
   draw();
   reveal();
@@ -437,17 +437,25 @@ function primary() {
       playSound();
       navigate("debrief");
     } else {
-      clue++;
-      world.setSignal(clue);
-      world.pulse("intercept");
-      draw();
-      reveal();
-      playSound("reveal");
+      const next = clue + 1;
+      setWorking(true);
+      world.setSignal(next, signalEvidence(), () => {
+        clue = next;
+        setWorking(false);
+        draw();
+        reveal();
+        playSound("reveal");
+      });
     }
   } else {
     playSound();
     replay();
   }
+}
+
+function signalEvidence() {
+  return {factors:toy.factors.map(String), e:String(toy.e), phi:String(toyKey.phi),
+    d:String(toyKey.d), message:decrypt(toy.ciphertext,toyKey).message};
 }
 
 document.addEventListener("click", event => {

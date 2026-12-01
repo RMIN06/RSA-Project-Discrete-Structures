@@ -34,3 +34,16 @@ uses JavaScript BigInt for the same modular arithmetic and block encoding.
 Photography credits are available within the site. The vault photograph was
 supplied by the project owner. The typewriter is a photographic cutout with
 animated overlays rather than mechanically articulated video footage.
+
+## Telephone states
+
+| Action | Photograph animation | RSA evidence |
+| --- | --- | --- |
+| Arrive | Receiver rings on its cradle | Intercepted n, e and ciphertext |
+| Answer | Receiver lifts and the body tilts | p = 1000003, q = 1000033 |
+| Find d | Camera zooms into the dial, then dials public exponent 65537 | d = e inverse modulo phi = 983264276609 |
+| Decrypt | Receiver moves into listening position and the signal pulses | NUMBERTHEORYISFUNX, including padding X |
+
+Animations lock the next action until their result is ready. Navigation cancels
+pending animation work. Reduced motion shows each result immediately. The header,
+scene and route occupy a single viewport with no document scrolling.

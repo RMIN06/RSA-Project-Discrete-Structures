@@ -16,6 +16,15 @@ export function createPhotoWorld(stage, reduced, onType) {
   });
   const drawer=stage.querySelector(".drawer-prop");
   const phone=stage.querySelector(".phone-prop");
+  const phoneRig=stage.querySelector(".phone-rig");
+  const receiver=stage.querySelector(".phone-receiver");
+  const dial=stage.querySelector(".phone-dial");
+  const dialNumber=stage.querySelector(".dial-number");
+  const signalSlip=stage.querySelector(".signal-slip");
+  const signalLabel=stage.querySelector("#signal-label");
+  const signalLines=stage.querySelector("#signal-lines");
+  const signalStamp=stage.querySelector("#signal-stamp");
+  const waves=stage.querySelectorAll(".phone-waves i");
   const paper=stage.querySelector("#typing-paper");
   const typed=stage.querySelector("#typed-lines");
   const stamp=stage.querySelector("#paper-stamp");
@@ -54,6 +63,10 @@ export function createPhotoWorld(stage, reduced, onType) {
     cancelAction();
     travel?.kill();
     scene=id;
+    stage.dataset.phoneState="idle";
+    signalSlip.hidden=true;
+    dialNumber.textContent="";
+    gsap.set([phoneRig,receiver,dial,...waves],{clearProps:"transform,opacity"});
     stage.dataset.vaultOpening="false";
     stage.dataset.typing="false";
     gsap.set([vault,door,wheel,rig],{clearProps:"transform,opacity"});
@@ -112,11 +125,7 @@ export function createPhotoWorld(stage, reduced, onType) {
   function pulse(kind,index=0,done=()=>{}) {
     if(kind==="transfer") animatePaper(input+"\n"+output,scene==="decrypt"?"RECOVERED":"ENCRYPTED",done);
     else if(kind==="encode") animatePaper(input,"ENCODED",done);
-    else if(kind==="intercept") {
-      cancelAction();
-      action=gsap.fromTo(phone,{rotationZ:-3,y:0},{rotationZ:3,y:-8,yoyo:true,repeat:reduced.matches?0:5,duration:duration(.1),ease:"sine.inOut"});
-      done();
-    } else {
+    else {
       const evidence=document.querySelector("#exhibit");
       gsap.fromTo(evidence,{rotation:4,y:35,opacity:0},{rotation:-1,y:0,opacity:1,duration:duration(.42),ease:"power3.out"});
       done();
@@ -202,6 +211,72 @@ export function createPhotoWorld(stage, reduced, onType) {
     clearTimeout(sheetTimer);
     sheetTimer=setTimeout(()=>{action?.progress(1);done();},reduced.matches?0:3900);
   }
+
+  function setSignal(state,evidence,done) {
+    cancelAction();
+    const states=["ringing","factors","dialing","listening"];
+    stage.dataset.phoneState=states[state];
+    phone.setAttribute("aria-label",["Answer the photographed telephone","Dial the telephone to find d","Listen to the recovered message","Close the intercept case"][state]);
+    signalStamp.textContent="";
+    dialNumber.textContent="";
+    if(state===0) {
+      signalSlip.hidden=true;
+      onType?.("ring");
+      if(!reduced.matches) action=gsap.timeline({repeat:-1,repeatDelay:1.5})
+        .to(receiver,{rotationZ:-2,y:-4,duration:.07,repeat:7,yoyo:true,ease:"sine.inOut"})
+        .to(receiver,{rotationZ:0,y:0,duration:.12});
+      return;
+    }
+    signalSlip.hidden=false;
+    stage.dataset.operating="true";
+    signalLabel.textContent=["","01 / FACTOR TRACE","02 / PRIVATE EXPONENT","03 / RECOVERED TRANSMISSION"][state];
+    signalLines.textContent=state===1?"TRACING…":state===2?"DIAL  "+evidence.e:"LISTENING…";
+    action=gsap.timeline({defaults:{ease:"power3.inOut"}});
+    action.fromTo(signalSlip,{y:35,rotationX:35,opacity:0},{y:0,rotationX:0,opacity:1,duration:duration(.45)},0);
+    let seconds;
+    if(state===1) {
+      onType?.("open");
+      action.to(receiver,{yPercent:-22,xPercent:3,rotationZ:-10,rotationX:14,z:70,duration:duration(.75)},0)
+        .to(phoneRig,{rotationY:-6,rotationX:3,duration:duration(.65)},0);
+      seconds=1.15;
+    } else if(state===2) {
+      const mobile=matchMedia("(max-width:650px)").matches;
+      action.to(receiver,{yPercent:-30,xPercent:6,rotationZ:-14,duration:duration(.5)},0)
+        .to(phoneRig,{scale:mobile?1.35:1.48,xPercent:mobile?-9:-18,yPercent:mobile?-5:4,rotationX:8,rotationY:-5,duration:duration(.65)},0);
+      let position=.7;
+      for(const digit of evidence.e) {
+        const number=Number(digit)||10;
+        action.call(()=>{dialNumber.textContent=digit;onType?.("dial");},[],duration(position))
+          .to(dial,{rotation:-(number*24+30),duration:duration(.23),ease:"power2.in"},duration(position))
+          .to(dial,{rotation:0,duration:duration(.42),ease:"power1.out"},duration(position+.25));
+        position+=.76;
+      }
+      seconds=position+.25;
+    } else {
+      onType?.("transfer");
+      action.to(phoneRig,{scale:1,xPercent:0,yPercent:0,rotationX:0,rotationY:0,duration:duration(.7)},0)
+        .to(receiver,{yPercent:-35,xPercent:8,rotationZ:-17,rotationX:20,z:110,duration:duration(.65)},0)
+        .fromTo(waves,{scaleY:.15,opacity:0},{scaleY:1,opacity:1,stagger:.07,repeat:reduced.matches?0:5,yoyo:true,duration:duration(.16)},duration(.4));
+      let count=0;
+      if(!reduced.matches) typing=setInterval(()=>{
+        signalLines.textContent=evidence.message.slice(0,++count);
+        if(count>=evidence.message.length) clearInterval(typing);
+      },85);
+      seconds=2.1;
+    }
+    timer=setTimeout(()=>{
+      clearInterval(typing);
+      action?.progress(1);
+      signalLines.textContent=state===1?"p  "+evidence.factors[0]+"\nq  "+evidence.factors[1]:
+        state===2?"φ  "+evidence.phi+"\n"+evidence.e+"⁻¹ mod φ\nd  "+evidence.d:evidence.message;
+      dialNumber.textContent=state===2?"d":"";
+      signalStamp.textContent=state===1?"FACTORED":state===2?"KEY FOUND":"DECODED";
+      gsap.fromTo(signalStamp,{scale:1.8,rotation:-20,opacity:0},{scale:1,rotation:-8,opacity:1,duration:duration(.2)});
+      stage.dataset.operating="false";
+      stage.dataset.phoneState=state===2?"key-found":state===3?"recovered":"factors";
+      done?.();
+    },reduced.matches?0:seconds*1000);
+  }
   return {go,pulse,open,live,strike,setPackets(a,b){input=a||"";output=b||"";},
-    setKey(){},setSignal(){},openSheet,closeSheet,cancelSheet};
+    setKey(){},setSignal,openSheet,closeSheet,cancelSheet};
 }
