@@ -198,3 +198,11 @@ main{display:block;min-height:0}.route{display:none!important}.photo-credits{bot
 .vault-door .vault-door-photo{z-index:0}.vault-door .wheel-backing{z-index:1;mask-image:radial-gradient(circle closest-side at 50% 50%,#000 0 30%,transparent 37%);object-fit:fill}
 .vault-door .vault-wheel{clip-path:none;mask-image:url('photos/vault-wheel-mask.svg');mask-size:100% 100%;mask-repeat:no-repeat;transform-origin:50% 50%;z-index:2;object-fit:fill}
 .vault-room{inset:16%;width:68%;height:68%;z-index:0}.vault-room>img:first-child{object-fit:cover}
+/* Fan the original photograph layers with clear independent hit regions. */
+.drawer-files{clip-path:polygon(0 0,100% 0,100% 52%,52% 63%,0 63%)}
+.stage .drawer-rig .native-file-art{transform:translate(var(--file-x),var(--file-y));transform-origin:53% 60%}
+.native-file-target{transform:translate(var(--file-x),var(--file-y));min-width:10px}
+.native-file:has(.native-file-target:hover) .native-file-art,.native-file:has(.native-file-target:focus-visible) .native-file-art{transform:translate(var(--file-x),calc(var(--file-y) - 32px)) translateZ(20px) rotateX(7deg)}
+.stage .drawer-rig .file-spine .native-file-art{transform:translate(var(--file-x),var(--file-y)) scaleX(1.4)}
+.file-spine:has(.native-file-target:hover) .native-file-art,.file-spine:has(.native-file-target:focus-visible) .native-file-art{transform:translate(var(--file-x),calc(var(--file-y) - 26px)) translateZ(20px) scaleX(1.4)!important}
+@media(max-width:700px){.native-file{--file-x-scale:.65}.native-file-target{min-width:10px}.native-file:has(.native-file-target:hover) .native-file-art,.native-file:has(.native-file-target:focus-visible) .native-file-art{transform:translate(var(--file-x),calc(var(--file-y) - 22px)) translateZ(12px) rotateX(5deg)}}

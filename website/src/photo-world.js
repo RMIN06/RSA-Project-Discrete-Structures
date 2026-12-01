@@ -97,17 +97,34 @@ export function createPhotoWorld(stage, reduced, onType) {
     stage.dataset.drawerOpen=String(id==="notes"||id==="key");
     files.replaceChildren();
     if(id==="notes"||id==="key") {
-      const entries=id==="notes"?[["Arithmetic evidence A1–A3","note","0"],["Theorem evidence A4–A5","note","3"],["RSA evidence A6–A7","note","5"]]:[["PRIME p","file","p"],["PRIME q","file","q"],["EXPONENT e","file","e"]];
-      const regions=[
+      const mainRegions=[
         "polygon(57.8% 40.5%,60% 40.1%,67.5% 39.7%,68.6% 42.5%,88.3% 41.5%,88.3% 43.5%,59% 46.2%,55% 60.8%,53% 61.4%)",
         "polygon(57% 44.4%,86.9% 42.2%,87.4% 44.8%,60.5% 47.8%,56% 60.7%,54% 61.7%)",
         "polygon(60.3% 46.6%,67.2% 45.6%,68.3% 44.2%,91% 44.2%,90% 54%,55.6% 61.7%)"
       ];
-      entries.forEach(([label,type,value],index)=>{
-        const layer=document.createElement("div");layer.className="native-file native-file-"+index;
-        const art=document.createElement("img");art.src="photos/evidence-drawer.png";art.alt="";art.draggable=false;art.className="native-file-art";art.style.clipPath=regions[index];art.setAttribute("aria-hidden","true");
+      const shapes=[
+        {points:[[171,198],[175,197],[175,220],[172,218]],x:-32,y:-35,hit:[47.5,52,2,7]},
+        {points:[[177,196],[181,195],[181,225],[177,222]],x:-22,y:-26,hit:[49.2,51.6,2,8]},
+        {points:[[183,194],[187,193],[187,229],[183,226]],x:-12,y:-17,hit:[50.8,51,2,9]},
+        {points:[[189,192],[193,191],[193,232],[189,229]],x:-2,y:-8,hit:[52.5,50.5,2,10]},
+        {clip:mainRegions[0],x:-10,y:-24,hit:[58,40,29,3]},
+        {clip:mainRegions[1],x:0,y:4,hit:[57,43.2,30,2.2]},
+        {clip:mainRegions[2],x:10,y:32,hit:[60,46,30,2.8]}
+      ];
+      const selected=id==="notes"?shapes:shapes.slice(4);
+      selected.forEach((shape,index)=>{
+        const label=id==="notes"?"Examine evidence A"+(index+1):["PRIME p","PRIME q","EXPONENT e"][index];
+        const layer=document.createElement("div");layer.className="native-file"+(shape.points?" file-spine":"");
+        layer.style.setProperty("--file-x",shape.x+"px");layer.style.setProperty("--file-y",shape.y+"px");
+        const art=document.createElement("img");art.src="photos/evidence-drawer.png";art.alt="";art.draggable=false;art.className="native-file-art";
+        art.style.clipPath=shape.clip||"polygon("+shape.points.map(([x,y])=>(x/360*100)+"% "+(y/378*100)+"%").join(",")+")";
+        art.setAttribute("aria-hidden","true");
         const target=document.createElement("button");target.type="button";target.className="native-file-target";
-        target.dataset[type]=value;target.setAttribute("aria-label",label);target.title=label;
+        if(id==="notes") target.dataset.note=String(index);else target.dataset.file=["p","q","e"][index];
+        target.setAttribute("aria-label",label);target.title=label;
+        let [left,top,width,height]=shape.hit;
+        if(shape.points) {left=53+(left-53)*1.4;width*=1.4;}
+        Object.assign(target.style,{left:left+"%",top:top+"%",width:width+"%",height:height+"%"});
         layer.append(art,target);files.append(layer);
       });
       files.inert=true;
