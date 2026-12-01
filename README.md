@@ -61,3 +61,24 @@ The final X is padding retained by the decoder as required in Part B.
 
 Methods follow the project brief and Kenneth H. Rosen, *Discrete Mathematics
 and Its Applications*, 7th ed., sections 4.1–4.4 and 4.6.
+
+## Dynamic website and custom intercepts
+
+The static investigation source is in `website/`. See its README for build and
+browser test instructions. Its inputs start empty. Part A examples and B10's
+public case are instructor-prescribed data, clearly labeled as such.
+
+The required B10 run remains `./break_key.exe`. To attack a different public key:
+
+```powershell
+./break_key.exe --custom
+```
+
+Enter n, e and ciphertext on separate lines. For n=143, e=7 and
+`138 082 128 030 082 046`, the program recovers p=11, q=13, d=103 and SECRET.
+Custom mode uses the same trial division and functions as the required run.
+It rejects prime, repeated-prime or invalid public keys and invalid ciphertext.
+
+Verified C++17 builds of all three executables. All assignment assertions pass;
+the required B10 output remains the output recorded above. The code directly
+includes only iostream, retaining the requested fixed quotient array.
