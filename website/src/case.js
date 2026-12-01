@@ -1,7 +1,8 @@
 import { animate, stagger } from "motion";
 import { playRoomTone } from "./ambience.js";
 import { createPhotoWorld } from "./photo-world.js";
-import { demoKey, toy, buildKey, blockSize, encode, encrypt, decrypt } from "./rsa.js";
+import { assignmentIntercept, buildKey, blockSize, encode, encrypt, decrypt } from "./rsa.js";
+import { parseIntercept, recoverFactors } from "./intercept.js";
 
 const source = "https://github.com/RMIN06/RSA-Project-Discrete-Structures";
 const worked = source + "/blob/570e210a21ef1b814fbca257856d417e84b5365a/output/pdf/RSA%20Part%20A%20-%20Worked%20Hand%20Computations.pdf";
@@ -39,7 +40,12 @@ let sheetOpen = false;
 let sheetClosing = false;
 let returnFocus;
 
-const toyKey = buildKey({ p: toy.factors[0], q: toy.factors[1], e: toy.e });
+const interceptInput = {n:"",e:"",ciphertext:""};
+let intercept;
+let recoveredFactors;
+let recoveredKey;
+let recoveredIntercept;
+let factorSearch;
 const keyFields = [["p", "Prime p"], ["q", "Prime q"], ["e", "Exponent e"]];
 const keyInput = { p: "", q: "", e: "" };
 let key;
@@ -152,6 +158,12 @@ function keyEditor() {
   ).join("") + '<button class="action fallback" type="submit">Assemble</button></form>';
 }
 
+function interceptEditor() {
+  return '<form class="intercept-editor">' + [["n","Public modulus n"],["e","Public exponent e"],["ciphertext","Intercepted ciphertext"]].map(([name,label])=>
+    '<label for="intercept-'+name+'">'+label+'</label><input id="intercept-'+name+'" name="'+name+'" value="'+escape(interceptInput[name])+'" maxlength="'+(name==="ciphertext"?480:19)+'" inputmode="'+(name==="ciphertext"?'text':'numeric')+'" autocomplete="off">').join("") +
+    command("Instructor B10 case","assignment-case") + (key && ciphertext ? command("Use my ciphertext","current-case") : "") + '</form>';
+}
+
 function assembleKey() {
   const values = {};
   for (const [name, label] of keyFields) {
@@ -171,7 +183,7 @@ function actionLabel() {
     key: key ? "Cipher chamber" : "Assemble",
     encrypt: ciphertext ? "To decryption" : encoded ? "Encrypt" : "Encode",
     decrypt: decrypted ? "To intercept" : "Decrypt",
-    intercept: ["Answer · find factors", "Dial · find d", "Listen · decrypt", "Close case"][clue],
+    intercept: intercept ? ["Answer · find factors", "Dial · find d", "Listen · decrypt", "Close case"][clue] : "Load intercept",
     debrief: "Replay"
   }[active];
 }
@@ -203,19 +215,20 @@ function draw() {
     output = decrypted ? metrics([["M = Cᵈ mod n", decrypted.blocks.join(" ")], ["Message", decrypted.message]]) : metrics([["d", key.d], ["n", key.n]]);
   } else if (active === "intercept") {
     const results = [
-      [["n / e", toy.n + " / " + toy.e], ["C", toy.ciphertext]],
-      [["Trial division", toy.factors.join(" × ")]],
-      [["φ", toyKey.phi], ["d", toyKey.d]],
-      [["Message", decrypt(toy.ciphertext, toyKey).message], ["Padding", "X"]]
+      [["n / e", intercept?.n + " / " + intercept?.e], ["C", intercept?.ciphertext]],
+      [["Trial division", recoveredFactors?.join(" × ")]],
+      [["φ", recoveredKey?.phi], ["d", recoveredKey?.d]],
+      [["Message", recoveredIntercept?.message], ["Padding", "X"]]
     ];
-    output = metrics(results[clue]);
+    edit = interceptEditor();
+    output = intercept ? metrics(results[clue]) : data("Load a public key and ciphertext.");
   } else if (active === "debrief") {
     output = '<div class="archive"><a href="' + worked + '">Part A · PDF</a><a href="' + readme +
       '">Part B · C++</a></div>';
   }
 
   controls.innerHTML = edit + command(actionLabel(), "primary", "action fallback");
-  controls.hidden = ["key", "encrypt", "decrypt"].includes(active) && !sheetOpen;
+  controls.hidden = ["key", "encrypt", "decrypt", "intercept"].includes(active) && !sheetOpen;
   exhibit.innerHTML = output + (error && !sheetOpen ? '<p role="alert">' + escape(error) + '</p>' : "");
   exhibit.dataset.stamp = error ? "" : active === "notes" ? "EXAMINED" :
     active === "key" && key ? "VERIFIED" : active === "encrypt" && ciphertext ? "ENCRYPTED" :
@@ -225,14 +238,14 @@ function draw() {
 }
 
 function openInput() {
-  if (working || sheetClosing || sheetOpen || !["key","encrypt","decrypt"].includes(active)) return;
+  if (working || sheetClosing || sheetOpen || !["key","encrypt","decrypt","intercept"].includes(active)) return;
   returnFocus = document.activeElement;
   sheetOpen = true;
   draw();
   dossierContent.append(controls);
   controls.hidden = false;
-  const title = active === "key" ? "Key material" : active === "encrypt" ? "Message to encode" : "Ciphertext to recover";
-  sheetSubmit.textContent = active === "key" ? "Seal the key" : active === "encrypt" ? "Encode the message" : "Recover the message";
+  const title = active === "key" ? "Key material" : active === "encrypt" ? "Message to encode" : active === "decrypt" ? "Ciphertext to recover" : "Intercepted public key";
+  sheetSubmit.textContent = active === "key" ? "Seal the key" : active === "encrypt" ? "Encode the message" : active === "decrypt" ? "Recover the message" : "Load intercept";
   sheetSubmit.disabled = true;
   world.openSheet(title, () => {sheetSubmit.disabled = false;});
   syncTypewriter();
@@ -294,7 +307,7 @@ function show(id, focus = true) {
   if (id === "key") world.setKey(key);
   if (id === "encrypt") world.setPackets(encoded?.values[0]?.toString(), ciphertext.split(" ")[0]);
   if (id === "decrypt") world.setPackets(decryptInput.trim().split(/\s+/)[0], decrypted?.groups[0]);
-  if (id === "intercept") world.setSignal(clue, signalEvidence());
+  if (id === "intercept" && intercept) world.setSignal(clue, signalEvidence());
   if (id === "debrief") world.pulse("close");
   draw();
   reveal();
@@ -453,8 +466,8 @@ function primary() {
 }
 
 function signalEvidence() {
-  return {factors:toy.factors.map(String), e:String(toy.e), phi:String(toyKey.phi),
-    d:String(toyKey.d), message:decrypt(toy.ciphertext,toyKey).message};
+  return {factors:toy.factors.map(String), e:String(toy.e), phi:String(recoveredKey?.phi),
+    d:String(recoveredKey?.d), message:decrypt(toy.ciphertext,toyKey).message};
 }
 
 document.addEventListener("click", event => {
@@ -467,6 +480,10 @@ document.addEventListener("click", event => {
     playSound();
   } else if (control.id === "close-dossier") {
     if (!working && !sheetClosing) putAway("");
+  } else if (control.dataset.action === "assignment-case" || control.dataset.action === "current-case") {
+    const selected=control.dataset.action === "assignment-case" ? assignmentIntercept : {n:key.n,e:key.e,ciphertext};
+    Object.assign(interceptInput,{n:String(selected.n),e:String(selected.e),ciphertext:selected.ciphertext});
+    draw();
   } else if (control === sheetSubmit) {
     primary();
   } else if (control.dataset.file) {
@@ -509,7 +526,9 @@ document.addEventListener("keydown", event => {
 });
 
 controls.addEventListener("input", event => {
-  if (event.target.form?.classList.contains("key-editor")) {
+  if (event.target.form?.classList.contains("intercept-editor")) {
+    interceptInput[event.target.name]=event.target.value;
+  } else if (event.target.form?.classList.contains("key-editor")) {
     const { name, value } = event.target;
     keyInput[name] = value;
     if (key) {
