@@ -229,6 +229,7 @@ function draw() {
 
   controls.innerHTML = edit + command(actionLabel(), "primary", "action fallback");
   controls.hidden = ["key", "encrypt", "decrypt", "intercept"].includes(active) && !sheetOpen;
+  if(["key","encrypt","decrypt","intercept"].includes(active) && !sheetOpen) output += command("Edit input","edit-input","evidence-edit");
   exhibit.innerHTML = output + (error && !sheetOpen ? '<p role="alert">' + escape(error) + '</p>' : "");
   exhibit.dataset.stamp = error ? "" : active === "notes" ? "EXAMINED" :
     active === "key" && key ? "VERIFIED" : active === "encrypt" && ciphertext ? "ENCRYPTED" :
@@ -353,10 +354,16 @@ function replay() {
   message = "";
   resetCipher();
   clue = 0;
+  Object.assign(interceptInput,{n:"",e:"",ciphertext:""});
   navigate("vault");
 }
 
+function clearIntercept() {
+  factorSearch?.abort();intercept=undefined;recoveredFactors=undefined;recoveredKey=undefined;recoveredIntercept=undefined;clue=0;
+}
+
 function resetCipher() {
+  clearIntercept();
   encoded = undefined;
   ciphertext = "";
   decryptInput = "";
@@ -493,6 +500,8 @@ document.addEventListener("click", event => {
     const selected=control.dataset.action === "assignment-case" ? assignmentIntercept : {n:key.n,e:key.e,ciphertext};
     Object.assign(interceptInput,{n:String(selected.n),e:String(selected.e),ciphertext:selected.ciphertext});
     draw();
+  } else if (control.dataset.action === "edit-input") {
+    openInput();
   } else if (control === sheetSubmit) {
     primary();
   } else if (control.dataset.file) {
@@ -547,13 +556,14 @@ controls.addEventListener("input", event => {
     }
   } else if (event.target.id === "plaintext") {
     message = event.target.value;
-    encoded = undefined;
-    ciphertext = "";
+    resetCipher();
   } else if (event.target.id === "ciphertext") {
     decryptInput = event.target.value;
     decrypted = undefined;
+    clearIntercept();
   }
   error = "";
+  document.querySelector("#sheet-error").textContent="";
   exhibit.innerHTML = "";
   if (active === "encrypt" || active === "decrypt") world.setPackets();
   syncTypewriter(event.data?.slice(-1));
