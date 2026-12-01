@@ -64,18 +64,21 @@ let sound = true;
 try { sound = localStorage.getItem("rsa-sound") !== "off"; } catch {}
 
 let audio;
+let ambience;
+let audioArmed=false;
 let audioBus;
 let noise;
 
 function playSound(kind = "click") {
-  if (!sound || !window.AudioContext) return;
+  if (!sound || !window.AudioContext || (!audio && !audioArmed)) return;
   try {
     if (!audio) {
       audio = new AudioContext();
       audioBus = audio.createGain();
       audioBus.connect(audio.destination);
       audioBus.gain.setValueAtTime(0, audio.currentTime);
-      playRoomTone(audio, audioBus);
+      ambience=playRoomTone(audio,audioBus);
+      ambience.setScene(active);
     }
     syncAudio();
     if (audio.state === "suspended") audio.resume().catch(() => {});
@@ -100,7 +103,7 @@ function playSound(kind = "click") {
     const tones = {
       click: [220], open: [110,165], vault: [61, 88, 53], transfer: [128, 190, 280], reveal: [165, 247, 330], ring: [440,480,440,480], dial: [270,210]
     };
-    for (const [i, frequency] of tones[kind].entries()) {
+    for (const [i, frequency] of (tones[kind]||tones.click).entries()) {
       const oscillator = audio.createOscillator();
       const volume = audio.createGain();
       const time = now + i * (long ? .10 : .056);
@@ -287,6 +290,7 @@ function show(id, focus = true) {
   }
   factorSearch?.abort();
   active = id;
+  ambience?.setScene(id);
   sheetOpen = false;
   sheetClosing = false;
   world.cancelSheet();
@@ -530,6 +534,8 @@ document.addEventListener("click", event => {
 });
 
 document.addEventListener("keydown", event => {
+  audioArmed=true;
+  if(!audio) playSound("start");
   if (!sheetOpen) return;
   if (event.key === "Escape") {
     event.preventDefault();
@@ -591,6 +597,7 @@ controls.addEventListener("submit", event => {
 window.addEventListener("popstate", () => show(route.includes(location.hash.slice(1)) ? location.hash.slice(1) : "vault"));
 document.addEventListener("visibilitychange", syncAudio);
 document.addEventListener("pointerdown", event => {
+  audioArmed=true;
   if (!audio && !event.target.closest("#sound")) playSound("start");
 }, { passive: true });
 syncSound();
