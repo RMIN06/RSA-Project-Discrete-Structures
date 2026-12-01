@@ -94,16 +94,21 @@ export function createPhotoWorld(stage, reduced, onType) {
     stage.dataset.drawerOpen=String(id==="notes"||id==="key");
     files.replaceChildren();
     if(id==="notes"||id==="key") {
-      const entries=id==="notes"?Array.from({length:7},(_,i)=>["A"+(i+1),"note",String(i)]):[["PRIME p","file","p"],["PRIME q","file","q"],["EXPONENT e","file","e"]];
-      for(const [label,type,value] of entries) {
-        const file=document.createElement("button");file.type="button";file.className="evidence-file";
-        file.dataset[type]=value;file.setAttribute("aria-label",type==="note"?"Examine evidence "+label:"Enter "+label);
-        const face=document.createElement("span");face.className="file-face";face.textContent=label;file.append(face);
-        file.style.setProperty("--file-order",files.childElementCount);
-        files.append(file);
-      }
+      const entries=id==="notes"?[["Arithmetic evidence A1–A3","note","0"],["Theorem evidence A4–A5","note","3"],["RSA evidence A6–A7","note","5"]]:[["PRIME p","file","p"],["PRIME q","file","q"],["EXPONENT e","file","e"]];
+      const regions=[
+        "polygon(57.8% 40.5%,60% 40.1%,67.5% 39.7%,68.6% 42.5%,88.3% 41.5%,88.3% 43.5%,59% 46.2%,55% 60.8%,53% 61.4%)",
+        "polygon(57% 44.4%,86.9% 42.2%,87.4% 44.8%,60.5% 47.8%,56% 60.7%,54% 61.7%)",
+        "polygon(60.3% 46.6%,67.2% 45.6%,68.3% 44.2%,91% 44.2%,90% 54%,55.6% 61.7%)"
+      ];
+      entries.forEach(([label,type,value],index)=>{
+        const layer=document.createElement("div");layer.className="native-file native-file-"+index;
+        const art=document.createElement("img");art.src="photos/evidence-drawer.png";art.alt="";art.draggable=false;art.className="native-file-art";art.style.clipPath=regions[index];art.setAttribute("aria-hidden","true");
+        const target=document.createElement("button");target.type="button";target.className="native-file-target";
+        target.dataset[type]=value;target.setAttribute("aria-label",label);target.title=label;
+        layer.append(art,target);files.append(layer);
+      });
       drawerMotion=gsap.timeline().fromTo(drawerFront,{y:-8,z:-8},{y:8,z:30,duration:duration(.65),ease:"power2.out"},0)
-        .fromTo(files,{y:25,z:45,opacity:0},{y:0,z:45,opacity:1,duration:duration(.5)},duration(.25));
+        .fromTo(files,{y:12,z:0,opacity:0},{y:0,z:0,opacity:1,duration:duration(.5)},duration(.25));
     }
     stage.dataset.phoneState="idle";
     signalSlip.hidden=true;

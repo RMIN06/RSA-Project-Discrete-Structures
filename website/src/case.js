@@ -190,6 +190,7 @@ function draw() {
   if (active === "notes") {
     edit = "";
     output = '<h2>A' + (noteIndex + 1) + ' · ' + title + '</h2>' + equations.map(data).join("");
+    output += '<div class="note-paging">' + command('←', 'previous-note') + command('→', 'next-note') + '</div>';
   } else if (active === "key") {
     edit = keyEditor();
     if (key) output = metrics([["n", key.n], ["φ", key.phi], ["e", key.e], ["d", key.d], ["Letters per block", blockSize(key.n)]]);
@@ -481,6 +482,8 @@ document.addEventListener("click", event => {
     primary();
   } else if (control === hotspot || control.dataset.action === "primary") {
     primary();
+  } else if (control.dataset.action === "previous-note" || control.dataset.action === "next-note") {
+    selectNote((noteIndex + (control.dataset.action === "next-note" ? 1 : notes.length - 1)) % notes.length);
   } else if (control.dataset.note !== undefined) {
     selectNote(Number(control.dataset.note));
   } else if (control.matches("a[href^='#']") && route.includes(control.hash.slice(1)) &&

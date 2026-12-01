@@ -69,3 +69,13 @@ which fades out over the evidence drawer. Reduced motion omits the flash.
 Horizontal folder faces remain half visible in overlapping rows. Each file has
 a stationary input strip, and only its face rises on hover or keyboard focus.
 The supplied blood.png provides the decorative marks.
+
+## Original PNG folders
+
+The interactive folders are clipped directly from evidence-drawer.png. A shell
+mask removes their fixed copies, revealing the dark drawer recess when a folder
+lifts. Three stationary targets independently move the rear folder, paper layer
+and front folder. No synthetic folder faces or visible text overlays are added.
+
+The key lab maps these layers to p, q and e. The evidence scene maps them to
+A1-A3, A4-A5 and A6-A7, with previous/next arrows preserving access to every note.
