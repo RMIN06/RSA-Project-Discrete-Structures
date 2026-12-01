@@ -22,6 +22,7 @@ export function createPhotoWorld(stage, reduced, onType) {
   const drawerFront=stage.querySelector(".drawer-front");
   const files=stage.querySelector(".drawer-files");
   let drawerMotion;
+  let drawerReadyTimer;
   const phone=stage.querySelector(".phone-prop");
   const phoneRig=stage.querySelector(".phone-rig");
   const receiver=stage.querySelector(".phone-receiver");
@@ -91,6 +92,8 @@ export function createPhotoWorld(stage, reduced, onType) {
     travel?.kill();
     scene=id;
     drawerMotion?.kill();
+    clearTimeout(drawerReadyTimer);
+    files.inert=false;
     stage.dataset.drawerOpen=String(id==="notes"||id==="key");
     files.replaceChildren();
     if(id==="notes"||id==="key") {
@@ -107,8 +110,12 @@ export function createPhotoWorld(stage, reduced, onType) {
         target.dataset[type]=value;target.setAttribute("aria-label",label);target.title=label;
         layer.append(art,target);files.append(layer);
       });
-      drawerMotion=gsap.timeline().fromTo(drawerFront,{y:-8,z:-8},{y:8,z:30,duration:duration(.65),ease:"power2.out"},0)
-        .fromTo(files,{y:12,z:0,opacity:0},{y:0,z:0,opacity:1,duration:duration(.5)},duration(.25));
+      files.inert=true;
+      drawerMotion=gsap.timeline()
+        .fromTo(drawerRig,{scale:.82,rotationY:-7},{scale:1.05,rotationY:0,duration:duration(.8),ease:"power3.inOut"},0)
+        .fromTo(drawerFront,{y:-8,z:-8},{y:8,z:30,duration:duration(.55),ease:"power2.out"},duration(.55))
+        .fromTo(files,{y:16,z:0,opacity:0},{y:0,z:0,opacity:1,duration:duration(.45)},duration(.85));
+      drawerReadyTimer=setTimeout(()=>{drawerMotion?.progress(1);files.inert=false;},reduced.matches?0:1350);
     }
     stage.dataset.phoneState="idle";
     signalSlip.hidden=true;
