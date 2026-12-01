@@ -251,7 +251,8 @@ function openInput() {
   const title = active === "key" ? "Key material" : active === "encrypt" ? "Message to encode" : active === "decrypt" ? "Ciphertext to recover" : "Intercepted public key";
   sheetSubmit.textContent = active === "key" ? "Seal the key" : active === "encrypt" ? "Encode the message" : active === "decrypt" ? "Recover the message" : "Load intercept";
   sheetSubmit.disabled = true;
-  world.openSheet(title, () => {sheetSubmit.disabled = false;});
+  controls.querySelectorAll("button").forEach(button=>{button.disabled=true;});
+  world.openSheet(title, () => {sheetSubmit.disabled = false;controls.querySelectorAll("button").forEach(button=>{button.disabled=false;});});
   syncTypewriter();
   controls.querySelector("input")?.focus({preventScroll:true});
   playSound("open");
@@ -313,7 +314,10 @@ function show(id, focus = true) {
   if (id === "key") world.setKey(key);
   if (id === "encrypt") world.setPackets(encoded?.values.join(" "), ciphertext);
   if (id === "decrypt") world.setPackets(decryptInput, decrypted?.message);
-  if (id === "intercept" && intercept) world.setSignal(clue, signalEvidence());
+  if (id === "intercept" && intercept) {
+    if(clue>0) setWorking(true);
+    world.setSignal(clue,signalEvidence(),()=>{if(active==="intercept") setWorking(false);});
+  }
   if (id === "debrief") world.pulse("close");
   draw();
   reveal();
@@ -469,9 +473,11 @@ async function primary() {
     setWorking(true);
     try {
       if(next===1) {
-        factorSearch=new AbortController();
-        recoveredFactors=await recoverFactors(intercept.n,factorSearch.signal,p=>{exhibit.textContent="Trial divisors through "+p;});
-        if(factorSearch.signal.aborted || active!=="intercept") return;
+        const search=new AbortController(),caseBeingSolved=intercept;
+        factorSearch=search;
+        const factors=await recoverFactors(intercept.n,search.signal,p=>{exhibit.textContent="Trial divisors through "+p;});
+        if(search.signal.aborted || active!=="intercept" || intercept!==caseBeingSolved) return;
+        recoveredFactors=factors;
       } else if(next===2) recoveredKey=buildKey({p:recoveredFactors[0],q:recoveredFactors[1],e:intercept.e});
       else recoveredIntercept=decrypt(intercept.ciphertext,recoveredKey);
       world.setSignal(next,signalEvidence(),()=>{clue=next;setWorking(false);draw();reveal();playSound("reveal");});
