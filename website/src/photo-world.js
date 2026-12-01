@@ -163,6 +163,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     timer=setTimeout(()=>{
       clearInterval(typing);
       typed.textContent=text;
+      typed.scrollTop=typed.scrollHeight;
       if(label) {
         stamp.textContent=label;
         gsap.fromTo(stamp,{scale:1.8,rotation:-22,opacity:0},{scale:1,rotation:-9,opacity:1,duration:duration(.18)});
@@ -328,5 +329,5 @@ export function createPhotoWorld(stage, reduced, onType) {
     },reduced.matches?0:seconds*1000);
   }
   return {go,pulse,open,live,strike,setPackets(a,b){input=a||"";output=b||"";},
-    setKey(){},setSignal,openSheet,closeSheet,cancelSheet};
+    setKey(key){drawerRig.dataset.verified=String(Boolean(key));if(scene==="key") caption.textContent=key?"KEY VERIFIED · n = "+key.n:"Open the drawer";},setSignal,openSheet,closeSheet,cancelSheet};
 }

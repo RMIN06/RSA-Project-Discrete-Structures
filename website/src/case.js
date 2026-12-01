@@ -223,7 +223,7 @@ function draw() {
     edit = interceptEditor();
     output = intercept ? metrics(results[clue]) : data("Load a public key and ciphertext.");
   } else if (active === "debrief") {
-    output = '<div class="archive"><a href="' + worked + '">Part A · PDF</a><a href="' + readme +
+    output = metrics([["Public key",key ? key.n+" / "+key.e : "Not entered"],["Recovered",decrypted?.message || recoveredIntercept?.message || "Not recovered"]]) + '<div class="archive"><a href="' + worked + '">Part A · PDF</a><a href="' + readme +
       '">Part B · C++</a></div>';
   }
 
@@ -307,8 +307,8 @@ function show(id, focus = true) {
   world.go(id);
   if (id === "notes") world.pulse("note", noteIndex);
   if (id === "key") world.setKey(key);
-  if (id === "encrypt") world.setPackets(encoded?.values[0]?.toString(), ciphertext.split(" ")[0]);
-  if (id === "decrypt") world.setPackets(decryptInput.trim().split(/\s+/)[0], decrypted?.groups[0]);
+  if (id === "encrypt") world.setPackets(encoded?.values.join(" "), ciphertext);
+  if (id === "decrypt") world.setPackets(decryptInput, decrypted?.message);
   if (id === "intercept" && intercept) world.setSignal(clue, signalEvidence());
   if (id === "debrief") world.pulse("close");
   draw();
