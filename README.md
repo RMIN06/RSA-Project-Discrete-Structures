@@ -62,26 +62,28 @@ The final X is padding retained by the decoder as required in Part B.
 Methods follow the project brief and Kenneth H. Rosen, *Discrete Mathematics
 and Its Applications*, 7th ed., sections 4.1–4.4 and 4.6.
 
-## Dynamic website and custom intercepts
+## Website
 
-The static investigation source is in `website/`. See its README for build and
-browser test instructions. Its inputs start empty. Part A examples and B10's
-public case are instructor-prescribed data, clearly labeled as such.
+The static investigation website is in `website/`. See its README for build and
+browser test instructions. The website is unchanged by the C++ simplification.
 
-The required B10 run remains `./break_key.exe`. To attack a different public key:
+`demo.exe` accepts your own primes, exponent and message. `break_key.exe` solves
+only the public key and ciphertext supplied in B10 of the assignment; these
+numbers are part of the question. Run it directly without command-line options.
 
-```powershell
-./break_key.exe --custom
-```
+## Beginner reading order
 
-Enter n, e and ciphertext on separate lines. For n=143, e=7 and
-`138 082 128 030 082 046`, the program recovers p=11, q=13, d=103 and SECRET.
-Custom mode uses the same trial division and functions as the required run.
-It rejects prime, repeated-prime or invalid public keys and invalid ciphertext.
+1. Start with `demo.cpp`: input, key generation, message, encryption, decryption.
+2. Read `encrypt` and `decrypt` in `rsa.cpp`: each calls `mod_exp`.
+3. Read `gcd`, `is_prime` and `generate_keys` to understand key creation.
+4. Read `mul_mod` and `mod_exp`: repeated doubling and repeated squaring.
+5. Read `extended_gcd` and `mod_inverse`: divisions and back substitution.
+6. Read `encrypt_text` and `decrypt_text`: letters to numbers and back again.
+7. Read `break_key.cpp`: the four steps of the supplied B10 problem.
 
-Verified C++17 builds of all three executables. All assignment assertions pass;
-the required B10 output remains the output recorded above. The code directly
-includes only iostream, retaining the requested fixed quotient array.
+The B0-B8 comments in `rsa.cpp` match the assignment sections.
+`test_rsa.cpp` checks calculated answers against the assignment's expected answers.
+Its `check` function prints the test name if an answer is wrong.
 
 ## C++ notation
 
@@ -91,3 +93,21 @@ Euclidean back substitution. The only directly included standard header is
 `<iostream>`, and `using namespace std;` lets the code use `cout`, `cin`,
 `string` and `getline` without the `std::` prefix. The existing fixed quotient
 array is retained.
+
+Useful notation while reading:
+
+- `%` means remainder: `17 % 5` is `2`.
+- `==` compares two values; `=` stores a value.
+- `bool` stores `true` or `false`.
+- `string` stores text, and `text[i]` reads its letter at position `i`, starting at 0.
+- `text.length()` gives the number of characters; `to_string(number)` makes text.
+- `&n` and `&d` in a function's parameter list let it fill the caller's variables.
+- `const string &text` lets a function read existing text without changing it.
+- `throw invalid_argument(...)` reports invalid input. `try`/`catch` lets the demo
+  display that explanation and ask again. `error.what()` reads the explanation.
+
+`unsigned long long` holds large nonnegative whole numbers. An ordinary `int`
+cannot hold the modulus `1000036000099` required by B10. `long long` also allows
+negative values, which are needed for the Euclidean coefficients `s` and `t`.
+These types and the required algorithms stay, but the implementation uses
+ordinary indexed loops, named intermediate values and explicit steps.
