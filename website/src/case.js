@@ -145,13 +145,13 @@ function metrics(entries) {
 }
 
 function editor(id, label, value, limit) {
-  return '<form class="editor"><label for="' + id + '">' + label + '</label>' +
-    '<input id="' + id + '" maxlength="' + limit + '" value="' + escape(value) + '" autocomplete="off">' +
+  return '<form class="editor" novalidate><label for="' + id + '">' + label + '</label>' +
+    '<input id="' + id + '" maxlength="' + limit + '" value="' + escape(value) + '" autocomplete="off" aria-describedby="sheet-error">' +
     '<button class="action fallback" type="submit">Run</button></form>';
 }
 
 function keyEditor() {
-  return '<form class="key-editor">' + keyFields.map(([name, label]) =>
+  return '<form class="key-editor" novalidate>' + keyFields.map(([name, label]) =>
     '<label>' + label + '<input id="key-' + name + '" name="' + name + '" inputmode="numeric" maxlength="' +
     (name === "e" ? 19 : 10) + '" autocomplete="off" value="' + escape(keyInput[name]) +
     '"></label>'
@@ -159,8 +159,8 @@ function keyEditor() {
 }
 
 function interceptEditor() {
-  return '<form class="intercept-editor">' + [["n","Public modulus n"],["e","Public exponent e"],["ciphertext","Intercepted ciphertext"]].map(([name,label])=>
-    '<label for="intercept-'+name+'">'+label+'</label><input id="intercept-'+name+'" name="'+name+'" value="'+escape(interceptInput[name])+'" maxlength="'+(name==="ciphertext"?480:19)+'" inputmode="'+(name==="ciphertext"?'text':'numeric')+'" autocomplete="off">').join("") +
+  return '<form class="intercept-editor" novalidate>' + [["n","Public modulus n"],["e","Public exponent e"],["ciphertext","Intercepted ciphertext"]].map(([name,label])=>
+    '<label for="intercept-'+name+'">'+label+'</label><input id="intercept-'+name+'" name="'+name+'" value="'+escape(interceptInput[name])+'" maxlength="'+(name==="ciphertext"?4096:19)+'" inputmode="'+(name==="ciphertext"?'text':'numeric')+'" autocomplete="off" aria-describedby="sheet-error">').join("") +
     command("Instructor B10 case","assignment-case") + (key && ciphertext ? command("Use my ciphertext","current-case") : "") + '</form>';
 }
 
@@ -207,11 +207,11 @@ function draw() {
     edit = keyEditor();
     if (key) output = metrics([["n", key.n], ["φ", key.phi], ["e", key.e], ["d", key.d], ["Letters per block", blockSize(key.n)]]);
   } else if (active === "encrypt") {
-    edit = editor("plaintext", "Message", message, 48);
+    edit = editor("plaintext", "Message", message, 256);
     output = encoded ? metrics([["Blocks", encoded.groups.join(" · ")], ["M", encoded.values.join(" ")], ["Padding X", encoded.padding],
       ...(ciphertext ? [["C = Mᵉ mod n", ciphertext]] : [])]) : metrics([["Encoding", "A = 00 ⋯ Z = 25"], ["e", key.e], ["n", key.n]]);
   } else if (active === "decrypt") {
-    edit = editor("ciphertext", "Ciphertext", decryptInput, 480);
+    edit = editor("ciphertext", "Ciphertext", decryptInput, 4096);
     output = decrypted ? metrics([["M = Cᵈ mod n", decrypted.blocks.join(" ")], ["Message", decrypted.message]]) : metrics([["d", key.d], ["n", key.n]]);
   } else if (active === "intercept") {
     const results = [
