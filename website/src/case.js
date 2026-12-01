@@ -1,0 +1,545 @@
+import { animate, stagger } from "motion";
+import { playRoomTone } from "./ambience.js";
+import { createPhotoWorld } from "./photo-world.js";
+import { demoKey, toy, buildKey, blockSize, encode, encrypt, decrypt } from "./rsa.js";
+
+const source = "https://github.com/RMIN06/RSA-Project-Discrete-Structures";
+const worked = source + "/blob/570e210a21ef1b814fbca257856d417e84b5365a/output/pdf/RSA%20Part%20A%20-%20Worked%20Hand%20Computations.pdf";
+const readme = source + "/blob/3ecffafb9e9611e9a7b898c69afca419222f78eb/README.md";
+
+const chapters = {
+  vault: "Every lock<br>leaves a clue.", notes: "Follow the paper trail.", key: "Forge the key.",
+  encrypt: "Seal the message.", decrypt: "Recover the truth.", intercept: "Trace the signal.", debrief: "Case closed."
+};
+
+const notes = [
+  ["Remainders", "−2026 = 17(−120) + 14", "(1·3 + 1) mod 9 = 4"],
+  ["Repeated squaring", "5¹¹⁷ mod 19 = 1 · 7⁵⁶⁰ mod 561 = 1", "561 = 3·11·17"],
+  ["Euclid & Bézout", "gcd(1769, 551) = 29", "29 = 5·1769 − 16·551"],
+  ["Inverses & CRT", "43⁻¹ ≡ 307 · 43x ≡ 5 ⇒ x ≡ 335 (mod 600)", "CRT ⇒ x ≡ 298 (mod 315)"],
+  ["Fermat", "2²⁰²⁶ mod 13 = 10", "5¹⁰⁰⁰ mod 101 = 1"],
+  ["RSA by hand", "65 → 2790 → 65 · 61 → 610 → 61", "n = 3233 · e = 17 · d = 2753"],
+  ["Prime recovery", "(x − 57)² = 16 ⇒ p, q = 53, 61", "17⁻¹ mod 3120 = 2753"]
+];
+
+const route = Object.keys(chapters);
+const stage = document.querySelector("#stage");
+const sceneCopy = document.querySelector("#scene-copy");
+const exhibit = document.querySelector("#exhibit");
+const controls = document.querySelector("#controls");
+const hotspot = document.querySelector("#hotspot");
+const soundButton = document.querySelector("#sound");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const world = createPhotoWorld(stage, reduced, () => playSound("click"));
+const tray = document.querySelector("#mission");
+const dossierContent = document.querySelector("#dossier-content");
+const veil = document.querySelector("#dossier-veil");
+const sheetSubmit = document.querySelector("#dossier-submit");
+let sheetOpen = false;
+let sheetClosing = false;
+let returnFocus;
+
+const toyKey = buildKey({ p: toy.factors[0], q: toy.factors[1], e: toy.e });
+const keyFields = [["p", "Prime p"], ["q", "Prime q"], ["e", "Exponent e"]];
+const keyInput = { p: "", q: "", e: "" };
+let key;
+let active = "vault";
+let noteIndex = 0;
+let message = "Stop!";
+let encoded;
+let ciphertext = "";
+let decryptInput = "";
+let decrypted;
+let clue = 0;
+let error = "";
+let working = false;
+
+let sound = true;
+try { sound = localStorage.getItem("rsa-sound") !== "off"; } catch {}
+
+let audio;
+let audioBus;
+let noise;
+
+function playSound(kind = "click") {
+  if (!sound || !window.AudioContext) return;
+  try {
+    if (!audio) {
+      audio = new AudioContext();
+      audioBus = audio.createGain();
+      audioBus.connect(audio.destination);
+      audioBus.gain.setValueAtTime(0, audio.currentTime);
+      playRoomTone(audio, audioBus);
+    }
+    syncAudio();
+    if (audio.state === "suspended") audio.resume().catch(() => {});
+    if (kind === "start") return;
+    const now = audio.currentTime;
+    if (!noise) {
+      noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * .15), audio.sampleRate);
+      const samples = noise.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    }
+    const tap = audio.createBufferSource();
+    const filter = audio.createBiquadFilter();
+    const envelope = audio.createGain();
+    const long = kind === "vault" || kind === "transfer";
+    tap.buffer = noise;
+    filter.type = "bandpass";
+    filter.frequency.value = long ? 390 : 1340;
+    envelope.gain.setValueAtTime(long ? .2 : .09, now);
+    envelope.gain.exponentialRampToValueAtTime(.001, now + .12);
+    tap.connect(filter).connect(envelope).connect(audioBus);
+    tap.start(now);
+    const tones = {
+      click: [220], open: [110,165], vault: [61, 88, 53], transfer: [128, 190, 280], reveal: [165, 247, 330]
+    };
+    for (const [i, frequency] of tones[kind].entries()) {
+      const oscillator = audio.createOscillator();
+      const volume = audio.createGain();
+      const time = now + i * (long ? .10 : .056);
+      const duration = kind === "click" ? .07 : .25;
+      oscillator.type = long ? "triangle" : "sine";
+      oscillator.frequency.setValueAtTime(frequency, time);
+      volume.gain.setValueAtTime(.001, time);
+      volume.gain.exponentialRampToValueAtTime(.075 / (i + 1), time + .015);
+      volume.gain.exponentialRampToValueAtTime(.001, time + duration);
+      oscillator.connect(volume).connect(audioBus);
+      oscillator.start(time);
+      oscillator.stop(time + duration + .01);
+    }
+  } catch {}
+}
+
+function syncAudio() {
+  if (!audioBus) return;
+  const time = audio.currentTime;
+  audioBus.gain.cancelScheduledValues(time);
+  audioBus.gain.setTargetAtTime(sound && !document.hidden ? 1 : 0, time, .07);
+}
+
+function syncSound() {
+  soundButton.setAttribute("aria-pressed", String(sound));
+  soundButton.lastElementChild.textContent = sound ? "Sound on" : "Sound off";
+  syncAudio();
+}
+
+
+const escape = value => String(value).replace(/[&<>"']/g, char => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[char]));
+const data = value => '<span class="data">' + escape(value) + '</span>';
+const command = (text, id, className = "secondary") =>
+  '<button class="' + className + '" type="button" data-action="' + id + '">' + text + '</button>';
+
+function metrics(entries) {
+  return '<dl class="metrics">' + entries.map(([name, value]) =>
+    '<div class="metric"><dt>' + name + '</dt><dd>' + data(value) + '</dd></div>'
+  ).join("") + '</dl>';
+}
+
+function editor(id, label, value, limit) {
+  return '<form class="editor"><label for="' + id + '">' + label + '</label>' +
+    '<input id="' + id + '" maxlength="' + limit + '" value="' + escape(value) + '" autocomplete="off">' +
+    '<button class="action fallback" type="submit">Run</button></form>';
+}
+
+function keyEditor() {
+  return '<form class="key-editor">' + keyFields.map(([name, label]) =>
+    '<label>' + label + '<input id="key-' + name + '" name="' + name + '" inputmode="numeric" maxlength="' +
+    (name === "e" ? 19 : 10) + '" autocomplete="off" value="' + escape(keyInput[name]) +
+    '" placeholder="' + demoKey[name] + '"></label>'
+  ).join("") + '<button class="action fallback" type="submit">Assemble</button></form>';
+}
+
+function assembleKey() {
+  const values = {};
+  for (const [name, label] of keyFields) {
+    const raw = keyInput[name].trim();
+    if (!/^\d+$/.test(raw)) throw new Error(label + " must be a whole number.");
+    values[name] = BigInt(raw);
+  }
+  const generated = buildKey(values);
+  blockSize(generated.n);
+  return generated;
+}
+
+function actionLabel() {
+  return {
+    vault: "Initiate investigation",
+    notes: "Key lab",
+    key: key ? "Cipher chamber" : "Assemble",
+    encrypt: ciphertext ? "To decryption" : encoded ? "Encrypt" : "Encode",
+    decrypt: decrypted ? "To intercept" : "Decrypt",
+    intercept: ["Find factors", "Find d", "Decrypt", "Close case"][clue],
+    debrief: "Replay"
+  }[active];
+}
+
+function updateHotspot() {
+  hotspot.textContent = actionLabel();
+  hotspot.hidden = false;
+  hotspot.setAttribute("aria-disabled", String(working));
+}
+
+function draw() {
+  const [title, ...equations] = notes[noteIndex];
+  let edit = "";
+  let output = "";
+
+  if (active === "notes") {
+    edit = '<div class="note-keys fallback" aria-label="Notes">' + notes.map((_, index) =>
+      '<button type="button" data-note="' + index + '" aria-pressed="' + (noteIndex === index) + '">A' + (index + 1) + '</button>'
+    ).join("") + '</div>';
+    output = '<h2>A' + (noteIndex + 1) + ' · ' + title + '</h2>' + equations.map(data).join("");
+  } else if (active === "key") {
+    edit = keyEditor();
+    if (key) output = metrics([["n", key.n], ["φ", key.phi], ["e", key.e], ["d", key.d], ["Letters per block", blockSize(key.n)]]);
+  } else if (active === "encrypt") {
+    edit = editor("plaintext", "Message", message, 48);
+    output = encoded ? metrics([["Blocks", encoded.groups.join(" · ")], ["M", encoded.values.join(" ")],
+      ...(ciphertext ? [["C = Mᵉ mod n", ciphertext]] : [])]) : metrics([["Encoding", "A = 00 ⋯ Z = 25"], ["e", key.e], ["n", key.n]]);
+  } else if (active === "decrypt") {
+    edit = editor("ciphertext", "Ciphertext", decryptInput, 480);
+    output = decrypted ? metrics([["M = Cᵈ mod n", decrypted.blocks.join(" ")], ["Message", decrypted.message]]) : metrics([["d", key.d], ["n", key.n]]);
+  } else if (active === "intercept") {
+    const results = [
+      [["n / e", toy.n + " / " + toy.e], ["C", toy.ciphertext]],
+      [["Trial division", toy.factors.join(" × ")]],
+      [["φ", toyKey.phi], ["d", toyKey.d]],
+      [["Message", decrypt(toy.ciphertext, toyKey).message], ["Padding", "X"]]
+    ];
+    output = metrics(results[clue]);
+  } else if (active === "debrief") {
+    output = '<div class="archive"><a href="' + worked + '">Part A · PDF</a><a href="' + readme +
+      '">Part B · C++</a></div>';
+  }
+
+  controls.innerHTML = edit + command(actionLabel(), "primary", "action fallback");
+  controls.hidden = ["key", "encrypt", "decrypt"].includes(active) && !sheetOpen;
+  exhibit.innerHTML = output + (error && !sheetOpen ? '<p role="alert">' + escape(error) + '</p>' : "");
+  exhibit.dataset.stamp = error ? "" : active === "notes" ? "EXAMINED" :
+    active === "key" && key ? "VERIFIED" : active === "encrypt" && ciphertext ? "ENCRYPTED" :
+    active === "decrypt" && decrypted ? "RECOVERED" : active === "intercept" && clue === 3 ? "DECODED" : "";
+  document.querySelector("#sheet-error").textContent = sheetOpen ? error : "";
+  updateHotspot();
+}
+
+function openInput() {
+  if (working || sheetClosing || sheetOpen || !["key","encrypt","decrypt"].includes(active)) return;
+  returnFocus = document.activeElement;
+  sheetOpen = true;
+  draw();
+  dossierContent.append(controls);
+  controls.hidden = false;
+  const title = active === "key" ? "Key material" : active === "encrypt" ? "Message to encode" : "Ciphertext to recover";
+  sheetSubmit.textContent = active === "key" ? "Seal the key" : active === "encrypt" ? "Encode the message" : "Recover the message";
+  sheetSubmit.disabled = true;
+  world.openSheet(title, () => {sheetSubmit.disabled = false;});
+  syncTypewriter();
+  controls.querySelector("input")?.focus({preventScroll:true});
+  playSound("open");
+}
+
+function putAway(label, done) {
+  if (!sheetOpen) { done?.(); return; }
+  sheetClosing = true;
+  controls.querySelectorAll("input,button").forEach(node => { node.disabled=true; });
+  sheetSubmit.disabled = true;
+  world.closeSheet(label, () => {
+    sheetOpen = false;
+    sheetClosing = false;
+    sheetSubmit.disabled = false;
+    tray.prepend(controls);
+    draw();
+    returnFocus?.focus?.({preventScroll:true});
+    done?.();
+  });
+}
+
+function reveal() {
+  if (reduced.matches) return;
+  animate(exhibit, {clipPath:["inset(0 100% 0 0)","inset(0 0% 0 0)"]},
+    {duration:.42,ease:"easeOut"});
+  const results = exhibit.querySelectorAll(".metric, .data, h2");
+  if (results.length) animate(results, { opacity: [.36, 1], transform: ["translateY(5px)", "translateY(0)"] },
+    { duration: .24, delay: stagger(.018), ease: "easeOut" });
+}
+
+function show(id, focus = true) {
+  if (!route.includes(id)) return;
+  if (!key && (id === "encrypt" || id === "decrypt")) {
+    id = "key";
+    history.replaceState(null, "", "#key");
+  }
+  active = id;
+  sheetOpen = false;
+  sheetClosing = false;
+  world.cancelSheet();
+  sheetSubmit.disabled = false;
+  tray.prepend(controls);
+  working = false;
+  error = "";
+  stage.dataset.scene = id;
+  const hints = { vault: "OPEN THE LOCKER", notes: "SELECT AN EVIDENCE CARD", key: "ENTER TWO PRIMES AND AN EXPONENT",
+    encrypt: "ENCODE · ENCRYPT", decrypt: "DECRYPT · RECOVER", intercept: "FACTOR · RECONSTRUCT · REVEAL", debrief: "INVESTIGATION COMPLETE" };
+  document.querySelectorAll(".route a").forEach(anchor => {
+    if (anchor.hash === "#" + id) anchor.setAttribute("aria-current", "step");
+    else anchor.removeAttribute("aria-current");
+  });
+  sceneCopy.innerHTML = '<p class="tag">' + String(route.indexOf(id) + 1).padStart(2, "0") +
+    ' / 07 · ' + hints[id] + '</p><h1 tabindex="-1">' + chapters[id] + '</h1>';
+  if (!reduced.matches) animate(sceneCopy, { opacity: [0,1], transform: ["translateY(12px)","translateY(0)"] }, {duration:.48,ease:"easeOut"});
+  world.go(id);
+  if (id === "notes") world.pulse("note", noteIndex);
+  if (id === "key") world.setKey(key);
+  if (id === "encrypt") world.setPackets(encoded?.values[0]?.toString(), ciphertext.split(" ")[0]);
+  if (id === "decrypt") world.setPackets(decryptInput.trim().split(/\s+/)[0], decrypted?.groups[0]);
+  if (id === "intercept") world.setSignal(clue);
+  if (id === "debrief") world.pulse("close");
+  draw();
+  reveal();
+  if (focus) sceneCopy.querySelector("h1").focus({ preventScroll: true });
+}
+
+function navigate(id) {
+  if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+  show(id);
+}
+
+function setWorking(value) {
+  working = value;
+  controls.querySelectorAll("button, input").forEach(control => { control.disabled = value; });
+  updateHotspot();
+}
+
+function transfer(onResult) {
+  setWorking(true);
+  playSound("transfer");
+  world.pulse("transfer", 0, () => {
+    onResult();
+    setWorking(false);
+    draw();
+    reveal();
+    playSound("reveal");
+  });
+}
+
+function selectNote(index) {
+  noteIndex = index;
+  world.pulse("note", index);
+  draw();
+  reveal();
+  playSound();
+}
+
+function replay() {
+  noteIndex = 0;
+  key = undefined;
+  for (const [name] of keyFields) keyInput[name] = "";
+  message = "Stop!";
+  resetCipher();
+  clue = 0;
+  navigate("vault");
+}
+
+function resetCipher() {
+  encoded = undefined;
+  ciphertext = "";
+  decryptInput = "";
+  decrypted = undefined;
+}
+
+function useObject(kind, index) {
+  if (working) return;
+  if (kind === "note") selectNote(index);
+  else primary();
+}
+
+function primary() {
+  if (working || sheetClosing) return;
+  error = "";
+
+  if (active === "vault") {
+    setWorking(true);
+    playSound("vault");
+    world.open(() => navigate("notes"));
+  } else if (active === "notes") {
+    playSound();
+    navigate("key");
+  } else if (active === "key") {
+    if (!sheetOpen && !key) { openInput(); return; }
+    if (key && !sheetOpen) {
+      playSound();
+      navigate("encrypt");
+    } else {
+      try {
+        key = assembleKey();
+        const example = key.n === demoKey.p * demoKey.q && key.e === demoKey.e;
+        if (example) decryptInput = "0981 0461";
+        world.setKey(key);
+        draw();
+        putAway("VERIFIED", () => { world.pulse("key"); reveal(); playSound("reveal"); });
+      } catch (exception) {
+        error = exception.message;
+        draw();
+        controls.querySelector("input")?.focus();
+      }
+    }
+  } else if (active === "encrypt") {
+    if (ciphertext) {
+      playSound();
+      navigate("decrypt");
+      return;
+    }
+    if (!encoded) {
+      if (!sheetOpen) { openInput(); return; }
+      try {
+        encoded = encode(message, key);
+        world.setPackets(encoded.groups.join(" · ") + "\n" + encoded.values.join(" "));
+        draw();
+        putAway("LOADED", () => {
+          setWorking(true);
+          world.pulse("encode", 0, () => {setWorking(false);draw();reveal();playSound("reveal");});
+        });
+      } catch (exception) {
+        error = exception.message;
+        draw();
+        controls.querySelector("input")?.focus();
+      }
+      return;
+    }
+    const sealed = encrypt(encoded.values, key);
+    world.setPackets(encoded.values.join(" "), sealed);
+    transfer(() => {
+      ciphertext = sealed;
+      decryptInput = sealed;
+      decrypted = undefined;
+    });
+  } else if (active === "decrypt") {
+    if (decrypted) {
+      playSound();
+      navigate("intercept");
+      return;
+    }
+    if (!sheetOpen) { openInput(); return; }
+    try {
+      const result = decrypt(decryptInput, key);
+      world.setPackets(decryptInput, result.message);
+      putAway("LOADED", () => transfer(() => { decrypted = result; }));
+    } catch (exception) {
+      error = exception.message;
+      draw();
+      controls.querySelector("input")?.focus();
+    }
+  } else if (active === "intercept") {
+    if (clue === 3) {
+      playSound();
+      navigate("debrief");
+    } else {
+      clue++;
+      world.setSignal(clue);
+      world.pulse("intercept");
+      draw();
+      reveal();
+      playSound("reveal");
+    }
+  } else {
+    playSound();
+    replay();
+  }
+}
+
+document.addEventListener("click", event => {
+  const control = event.target.closest("button, a");
+  if (!control) return;
+  if (control === soundButton) {
+    sound = !sound;
+    try { localStorage.setItem("rsa-sound", sound ? "on" : "off"); } catch {}
+    syncSound();
+    playSound();
+  } else if (control.id === "close-dossier") {
+    if (!working && !sheetClosing) putAway("");
+  } else if (control === sheetSubmit) {
+    primary();
+  } else if (control.dataset.object === "drawer") {
+    openInput();
+  } else if (control.dataset.object === "typewriter") {
+    if (active === "encrypt" && !encoded || active === "decrypt" && !decrypted) openInput();
+    else primary();
+  } else if (control.dataset.object === "phone") {
+    primary();
+  } else if (control === hotspot || control.dataset.action === "primary") {
+    primary();
+  } else if (control.dataset.note !== undefined) {
+    selectNote(Number(control.dataset.note));
+  } else if (control.matches("a[href^='#']") && route.includes(control.hash.slice(1)) &&
+    !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    navigate(control.hash.slice(1));
+    playSound();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (!sheetOpen) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    if (!sheetClosing) putAway("");
+  }
+  if (event.key === "Tab") {
+    const items = [...veil.querySelectorAll("button,input")].filter(item=>!item.disabled && item.getClientRects().length);
+    const first=items[0], last=items.at(-1);
+    if (event.shiftKey && document.activeElement === first) {event.preventDefault();last?.focus();}
+    else if (!event.shiftKey && document.activeElement === last) {event.preventDefault();first?.focus();}
+  }
+});
+
+controls.addEventListener("input", event => {
+  if (event.target.form?.classList.contains("key-editor")) {
+    const { name, value } = event.target;
+    keyInput[name] = value;
+    if (key) {
+      key = undefined;
+      resetCipher();
+      world.setKey();
+    }
+  } else if (event.target.id === "plaintext") {
+    message = event.target.value;
+    encoded = undefined;
+    ciphertext = "";
+  } else if (event.target.id === "ciphertext") {
+    decryptInput = event.target.value;
+    decrypted = undefined;
+  }
+  error = "";
+  exhibit.innerHTML = "";
+  if (active === "encrypt" || active === "decrypt") world.setPackets();
+  syncTypewriter(event.data?.slice(-1));
+  updateHotspot();
+});
+
+function syncTypewriter(char) {
+  if(active==="encrypt") {
+    const letters=message.toUpperCase().replace(/[^A-Z]/g,"");
+    const numbers=[...letters].map(letter=>String(letter.charCodeAt(0)-65).padStart(2,"0")).join(" ");
+    world.live(letters+"\n"+numbers,char);
+  } else if(active==="decrypt") world.live(decryptInput,char);
+}
+
+controls.addEventListener("keydown", event => {
+  if(event.key.length===1 || event.key==="Backspace") world.strike(event.key==="Backspace"?" ":event.key);
+});
+
+controls.addEventListener("submit", event => {
+  event.preventDefault();
+  primary();
+});
+
+window.addEventListener("popstate", () => show(route.includes(location.hash.slice(1)) ? location.hash.slice(1) : "vault"));
+document.addEventListener("visibilitychange", syncAudio);
+document.addEventListener("pointerdown", event => {
+  if (!audio && !event.target.closest("#sound")) playSound("start");
+}, { passive: true });
+syncSound();
+show(route.includes(location.hash.slice(1)) ? location.hash.slice(1) : "vault", false);

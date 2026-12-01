@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100e">
+  <meta name="description" content="An RSA investigation told through real photographs, evidence, and interactive cryptography.">
+  <title>Case 3233 — The RSA Investigation</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="case.js"></script>
+</head>
+<body>
+  <a class="skip" href="#mission">Skip to case controls</a>
+  <header class="mast">
+    <a class="brand" href="#vault"><i aria-hidden="true">R</i><span>INVESTIGATION <b>LOCKER</b></span></a>
+    <div class="case-id">CRYPTOGRAPHY DIVISION / RSA</div>
+    <button class="audio" id="sound" type="button" aria-pressed="true"><i aria-hidden="true">▂▅▃</i><span>Sound on</span></button>
+  </header>
+  <main>
+    <section class="stage" id="stage" data-scene="vault" aria-label="Investigation stage">
+      <div class="photography" aria-hidden="true">
+        <img class="scene-photo" data-photo="locker" src="photos/locker.jpg" alt="" fetchpriority="high">
+        <img class="scene-photo" data-photo="desk" src="photos/desk.jpg" alt="">
+        <img class="scene-photo" data-photo="writer" src="photos/writer.jpg" alt="">
+      </div>
+      <div class="shade" aria-hidden="true"></div>
+      <div class="scene-flash" aria-hidden="true"></div>
+      <div class="vault-set" id="vault-set" aria-hidden="true">
+        <div class="vault-room"><img src="photos/desk.jpg" alt=""><img class="vault-writer" src="photos/typewriter-cutout.png" alt=""><span class="vault-room-label">CASE 3233 / EVIDENCE ARCHIVE</span></div>
+        <img class="vault-frame" src="photos/evidence-vault.jpg" alt="">
+        <div class="vault-door"><img src="photos/evidence-vault.jpg" alt=""><img class="vault-wheel" src="photos/evidence-vault.jpg" alt=""></div>
+        <span class="vault-status">SEALED / AWAITING CLEARANCE</span>
+      </div>
+      <div class="object-stage" id="object-stage">
+        <div class="writer-rig">
+        <div class="typing-paper" id="typing-paper" aria-live="off"><small>RSA / TRANSCRIPT</small><pre id="typed-lines"></pre><span class="paper-stamp" id="paper-stamp"></span></div>
+        <button type="button" class="photo-prop typewriter-prop" data-object="typewriter" aria-label="Operate the photographed typewriter">
+          <span class="machine"><img src="photos/typewriter-cutout.png" alt="Photographic typewriter cutout" draggable="false"></span>
+          <span class="key-impact" aria-hidden="true"></span>
+          <span class="keyboard-lights" aria-hidden="true"></span>
+        </button>
+        </div>
+        <button type="button" class="photo-prop drawer-prop" data-object="drawer" aria-label="Open the photographed filing drawer">
+          <img src="photos/desk.jpg" alt="Photographed filing drawers" draggable="false">
+          <span class="drawer-tag">KEY MATERIAL</span>
+        </button>
+        <button type="button" class="photo-prop phone-prop" data-object="phone" aria-label="Inspect the photographed telephone">
+          <img src="photos/desk.jpg" alt="Photographed rotary telephone" draggable="false">
+        </button>
+        <div class="object-caption" id="object-caption"></div>
+      </div>
+      <div class="process-slip" hidden aria-hidden="true"><small>RSA / EVIDENCE TRANSFER</small><b class="slip-input"></b><b class="slip-output"></b><span class="seal" hidden></span></div>
+      <div id="scene-copy" class="scene-copy"><p class="tag">01 / 07</p><h1>The RSA Investigation</h1></div>
+      <button class="hotspot" id="hotspot" type="button" hidden></button>
+      <div class="tray" id="mission">
+        <div id="controls" class="controls"><button class="action" type="button">Unseal</button></div>
+        <div id="exhibit" class="exhibit" aria-live="polite"></div>
+      </div>
+      <div class="dossier-veil" id="dossier-veil" hidden>
+        <section class="dossier" role="dialog" aria-modal="true" aria-label="RSA evidence sheet" tabindex="-1">
+          <button type="button" class="close-dossier" id="close-dossier" aria-label="Put the evidence sheet away">×</button>
+          <div class="dossier-label">INVESTIGATION / RSA</div>
+          <h2 id="dossier-title">Key material</h2>
+          <div id="dossier-content"></div>
+          <p id="sheet-error" role="alert"></p>
+          <button type="button" class="dossier-submit" id="dossier-submit">Seal the key</button>
+          <div class="dossier-seal" id="dossier-seal" aria-hidden="true"></div>
+        </section>
+      </div>
+    </section>
+
+    <nav class="route" aria-label="Investigation route">
+      <a href="#vault" aria-current="step"><small>01</small> Vault</a>
+      <a href="#notes"><small>02</small> Notes</a>
+      <a href="#key"><small>03</small> Key lab</a>
+      <a href="#encrypt"><small>04</small> Encrypt</a>
+      <a href="#decrypt"><small>05</small> Decrypt</a>
+      <a href="#intercept"><small>06</small> Intercept</a>
+      <a href="#debrief"><small>07</small> Debrief</a>
+    </nav>
+  </main>
+  <details class="photo-credits"><summary>Photography</summary><p><a href="https://unsplash.com/photos/gray-vault-1AucbckEJWk">Vault · Unsplash</a><a href="https://unsplash.com/photos/an-old-fashioned-desk-with-a-typewriter-on-it-sLoYaRoD-Gg">Bletchley Park · Andy Kennedy</a><a href="https://unsplash.com/photos/an-old-fashioned-typewriter-sitting-on-a-table-Wv8skySf7Lw">Typewriter · Annie Spratt</a></p></details>
+  <noscript>This investigation needs JavaScript to animate the scenes and run the cipher.</noscript>
+</body>
+</html>

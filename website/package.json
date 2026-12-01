@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "motion": "^14.14.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "name": "rsa-investigation",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/case.js --bundle --format=esm --minify --outfile=dist/case.js"
+  },
+  "private": true
+}
