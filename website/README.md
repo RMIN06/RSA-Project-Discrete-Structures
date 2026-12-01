@@ -80,7 +80,7 @@ Image-edit prompt used:
 
 ## Horror interactions and drawer camera
 
-The landing title reads Investigation Locker, with irregular ink flicker,
+The landing title reads Investigation Locker in self-hosted Nosifer, with irregular ink flicker,
 displaced text echoes and slow blood drips. Nine placements use the supplied
 blood texture. Buttons reveal blood-stained metal on hover; every enabled button
 uses a native magnifying-glass cursor. Clicks briefly reveal a pooled blood mark
@@ -101,3 +101,6 @@ Browser verification covered a custom p=11, q=13, e=7 round trip for Secret;
 all seven file targets; magnifier cursor styles; desktop 1440x900 and mobile
 390x844 and 360x560 layouts; archive/file/paper bounds and absence of page scroll.
 The browser reported no JavaScript errors. Automated RSA tests also pass.
+
+The Nosifer font is bundled in `dist/fonts/` with its SIL Open Font License.
+Source: https://github.com/google/fonts/tree/main/ofl/nosifer
