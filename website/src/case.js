@@ -1,5 +1,6 @@
 import { animate, stagger } from "motion";
 import { playRoomTone } from "./ambience.js";
+import { horrorTitle, mountHorrorInteractions, playEvilLaugh } from "./horror.js";
 import { createPhotoWorld } from "./photo-world.js";
 import { assignmentIntercept, buildKey, blockSize, encode, encrypt, decrypt } from "./rsa.js";
 import { parseIntercept, recoverFactors } from "./intercept.js";
@@ -9,7 +10,7 @@ const worked = source + "/blob/570e210a21ef1b814fbca257856d417e84b5365a/output/p
 const readme = source + "/blob/main/README.md";
 
 const chapters = {
-  vault: "CASE<br>UNKNOWN", notes: "Follow the paper trail.", key: "Forge the key.",
+  vault: horrorTitle(), notes: "Follow the paper trail.", key: "Forge the key.",
   encrypt: "Seal the message.", decrypt: "Recover the truth.", intercept: "Trace the signal.", debrief: "Case closed."
 };
 
@@ -68,6 +69,7 @@ let ambience;
 let audioArmed=false;
 let audioBus;
 let noise;
+let lastLaugh = -2;
 
 function playSound(kind = "click") {
   if (!sound || !window.AudioContext || (!audio && !audioArmed)) return;
@@ -84,6 +86,13 @@ function playSound(kind = "click") {
     if (audio.state === "suspended") audio.resume().catch(() => {});
     if (kind === "start") return;
     const now = audio.currentTime;
+    if (kind === "laugh") {
+      if (now - lastLaugh >= 1.1) {
+        lastLaugh = now;
+        playEvilLaugh(audio, audioBus);
+      }
+      return;
+    }
     if (!noise) {
       noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * .15), audio.sampleRate);
       const samples = noise.getChannelData(0);
@@ -606,5 +615,6 @@ document.addEventListener("pointerdown", event => {
   audioArmed=true;
   if (!audio && !event.target.closest("#sound")) playSound("start");
 }, { passive: true });
+mountHorrorInteractions(reduced, () => playSound("laugh"));
 syncSound();
 show(route.includes(location.hash.slice(1)) ? location.hash.slice(1) : "vault", false);

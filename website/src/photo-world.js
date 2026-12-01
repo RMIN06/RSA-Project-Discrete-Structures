@@ -23,6 +23,7 @@ export function createPhotoWorld(stage, reduced, onType) {
   const cabinet=stage.querySelector(".drawer-cabinet");
   let releaseDrawerFiles;
   const files=stage.querySelector(".drawer-files");
+  const archive=stage.querySelector(".drawer-portal");
   let drawerMotion;
   let drawerReadyTimer;
   const phone=stage.querySelector(".phone-prop");
@@ -65,7 +66,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     // The phone's empty left photographic margin is outside its visible frame.
     place(phoneRig,Math.max(100,Math.min(w-2*m,Math.max(140,h-180)*565/433)/1.18),565/433,w*(mobile?.5:.65),h*.49,1.18);
     place(drawerRig,Math.max(100,Math.min((w-2*m)/1.05,w*(mobile?.88:.51),Math.max(120,h-135)*360/378)),360/378,w*(mobile?.5:.65),h*.51);
-    place(vault,Math.min(w*(mobile?.94:.62),h*(mobile?.72:.88)),1,w*(mobile?.5:.66),h*(mobile?.49:.5),1.03);
+    place(vault,Math.min(w*(mobile?.94:.62),h*(mobile?.6:.88)),1,w*(mobile?.5:.66),h*(mobile?.56:.5),1.03);
   }
   new ResizeObserver(fitScene).observe(stage);
   const views={
@@ -96,13 +97,31 @@ export function createPhotoWorld(stage, reduced, onType) {
     drawerMotion?.kill();
     clearTimeout(drawerReadyTimer);
     files.inert=false;
+    archive.inert=true;
+    drawer.inert=true;
+    stage.dataset.drawerPhase="closed";
+    gsap.set(archive,{autoAlpha:0,scale:1,y:0});
+    gsap.set(drawerRig,{clearProps:"transform,opacity"});
     stage.dataset.drawerOpen=String(id==="notes"||id==="key");
     releaseDrawerFiles?.();
     if(id==="notes"||id==="key") {
       releaseDrawerFiles=mountDrawerFiles(files,cabinet,id);
       files.inert=true;
-      drawerMotion=gsap.timeline().fromTo(drawerRig,{scale:.82,rotationY:-7},{scale:1.05,rotationY:0,duration:duration(.8),ease:"power3.inOut"},0);
-      drawerReadyTimer=setTimeout(()=>{drawerMotion?.progress(1);files.inert=false;},reduced.matches?0:850);
+      stage.dataset.drawerPhase="approaching";
+      const settle=()=>{
+        files.inert=false;
+        archive.inert=false;
+        stage.dataset.drawerPhase="open";
+      };
+      // The photograph is one intact object throughout the camera push.
+      // Only after entering its drawer do the individually spaced files appear.
+      drawerMotion=gsap.timeline({onComplete:settle,defaults:{ease:"power3.inOut"}})
+        .fromTo(drawerRig,{scale:.86,opacity:1},{scale:1,duration:duration(.5)},0)
+        .to(drawerRig,{scale:3.2,x:-stage.clientWidth*.19,y:-stage.clientHeight*.035,duration:duration(1.05),ease:"power3.in"},duration(.45))
+        .to(drawerRig,{opacity:0,duration:duration(.35)},duration(1.1))
+        .fromTo(archive,{autoAlpha:0,scale:.9,y:25},{autoAlpha:1,scale:1,y:0,duration:duration(.8)},duration(1.05))
+        .fromTo(files.querySelectorAll(".archive-file-arrival"),{opacity:0,y:40,rotationX:25},{opacity:1,y:0,rotationX:0,duration:duration(.55),stagger:duration(.075),ease:"power3.out"},duration(1.45));
+      drawerReadyTimer=setTimeout(()=>{drawerMotion?.progress(1);settle();},reduced.matches?0:2600);
     }
 
     stage.dataset.phoneState="idle";

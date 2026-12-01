@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "project": {
+    "name": "rsa-investigation",
+    "productType": "Static RSA investigation walkthrough",
+    "stack": [
+      "Vanilla JavaScript",
+      "GSAP",
+      "Motion",
+      "esbuild"
+    ]
+  },
+  "sources": {
+    "tokens": [],
+    "components": [],
+    "assets": [
+      "dist/photos/evidence-vault.jpg",
+      "dist/photos/typewriter-cutout.png",
+      "dist/photos/desk.jpg"
+    ],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "dark",
+    "colors": {},
+    "typography": {},
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {},
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": []
+  },
+  "decisions": [
+    "Animate the user-supplied locker photograph as separate frame, wheel and hinged door layers.",
+    "Use a photographic typewriter close-up with positional key highlights, live paper feed and investigative stamps.",
+    "Keep working RSA inputs in accessible native form controls with keyboard dismissal and reduced-motion support.",
+    "Fit every photographic rig to measured stage bounds, reserving clearance for paper feed, receiver lift and form controls.",
+    "Remove the footer route and use the investigation actions to advance.",
+    "Use Investigation Locker as a readable blood-red animated film title, with irregular flicker, ink echoes and slow drips; suppress motion for reduced-motion users.",
+    "Use nine instances of the supplied blood PNG at scene edges and a bounded reusable pool of click blood marks.",
+    "Style action controls as blood-stained evidence seals, with a native SVG magnifying-glass cursor and a throttled locally synthesized sinister laugh.",
+    "Push the camera into the intact drawer PNG before revealing a bounded photographic interior and all seven separate, spaced evidence files; only the hovered or focused file lifts."
+  ],
+  "evidence": [],
+  "generatedAt": "2026-12-01T08:58:31.952Z"
+}

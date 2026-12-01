@@ -1,4 +1,4 @@
-# CASE UNKNOWN - RSA investigation
+# Investigation Locker - RSA investigation
 
 Static website for the Discrete Structures RSA project. Computations run locally
 in JavaScript; the submitted C++17 implementation is in the repository root.
@@ -17,9 +17,10 @@ Open http://localhost:4173. Publish `dist` on a static web host.
 ## Demonstrate
 
 1. Open the vault. Its white exposure transition enters the evidence archive.
-2. The drawer zooms in before revealing three clearly visible folder surfaces from the original PNG. The cabinet
-   stays intact at rest; only one selected folder lifts slightly. Folder groups
-   and arrows access all seven notes; the key lab folders select p, q and e.
+2. The camera pushes almost inside the original drawer photograph before revealing
+   all seven Part A files in a spaced archive. Hover or focus lifts only that file;
+   selecting it opens the corresponding computation. In the key lab, three files
+   open the p, q and e inputs.
 3. Enter your own distinct primes p, q and exponent e. Inputs start empty.
 4. Enter a message on the typewriter. Its paper shows the cleaned groups,
    numeric blocks and calculated padding. Encode, encrypt, then recover it.
@@ -77,13 +78,26 @@ Image-edit prompt used:
 
 > Use case: precise-object-edit. Edit target: the supplied square vault photograph. Make an inpainting source for a web animation. Keep the original photo's EXACT square composition, scale, viewpoint, every rim, bolt, hinge, locking bar, and entire outer boundary at exactly the same positions. Change ONLY the small central wheel assembly around center (50%,50%) in a radius of 18% of image width: REMOVE the central round wheel hub and its SIX short radial spoke handles extending to roughly x=35%-65%, y=34%-66%. Behind it reconstruct a continuous realistic brushed silver circular steel mounting plate and its fixed mechanical surroundings. No wheel hub, spokes or new handles in this central area. Do NOT remove the large long horizontal locking bar extending to right hinge, vertical locking rods or other locking mechanisms outside the small central wheel area. Original gray background and silver material identical. No text. Output one square photograph with exact unchanged framing. Only the central patch will be used; its edges must blend with the original silver material.
 
-## Drawer compositing correction
+## Horror interactions and drawer camera
 
-The drawer no longer renders the displaced folder fragments, narrow spine
-cutouts or a separate moving front panel. The original cabinet PNG is intact
-at rest. Precisely bounded folder surfaces are hidden until selected; only
-one selected surface lifts 10-14 pixels. Its original surface is masked only
-while active. Leaving selection immediately restores the intact photograph.
+The landing title reads Investigation Locker, with irregular ink flicker,
+displaced text echoes and slow blood drips. Nine placements use the supplied
+blood texture. Buttons reveal blood-stained metal on hover; every enabled button
+uses a native magnifying-glass cursor. Clicks briefly reveal a pooled blood mark
+and play a locally synthesized four-burst sinister laugh. The existing Sound
+control mutes both effects and ambience, including when the tab is hidden.
 
-The interaction has its own module and stylesheet, replacing the conflicting
-compositing rules. On mobile the notes action sits beside the evidence sheet.
+The drawer camera animates the intact PNG, then hands off to a bounded interior
+view. Each file uses a clipped surface from that same PNG. All seven Part A
+files appear together in a grid, with separate hit areas and independent hover
+and keyboard-focus lifts. The key lab uses three clearly spaced p/q/e files.
+The hidden cabinet control and entering archive cannot receive keyboard input.
+No duplicated cabinet fragments or small overlapping folder hit areas remain.
+
+Reduced motion disables title flicker, drip movement and long camera moves;
+click marks fade without a flicker. No external audio service is required.
+
+Browser verification covered a custom p=11, q=13, e=7 round trip for Secret;
+all seven file targets; magnifier cursor styles; desktop 1440x900 and mobile
+390x844 and 360x560 layouts; archive/file/paper bounds and absence of page scroll.
+The browser reported no JavaScript errors. Automated RSA tests also pass.

@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10100e">
   <meta name="description" content="An RSA investigation told through real photographs, evidence, and interactive cryptography.">
-  <title>Case Unknown — The RSA Investigation</title>
+  <title>Investigation Locker — The RSA Investigation</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="drawer.css">
+  <link rel="stylesheet" href="horror.css">
   <script type="module" src="case.js"></script>
 </head>
 <body>
@@ -26,9 +27,9 @@
       </div>
       <div class="shade" aria-hidden="true"></div>
       <div class="scene-flash" aria-hidden="true"></div>
-      <div class="blood-textures" aria-hidden="true"><img src="photos/blood.png" alt=""><img src="photos/blood.png" alt=""><img src="photos/blood.png" alt=""></div>
+      <div class="blood-textures" aria-hidden="true"><img src="photos/blood.png" alt=""><img src="photos/blood.png" alt=""><img src="photos/blood.png" alt=""><img src="photos/blood.png" alt=""><img src="photos/blood.png" alt=""><img src="photos/blood.png" alt=""><img src="photos/blood.png" alt=""><img src="photos/blood.png" alt=""><img src="photos/blood.png" alt=""></div>
       <div class="vault-set" id="vault-set" aria-hidden="true">
-        <div class="vault-room"><img src="photos/desk.jpg" alt=""><img class="vault-writer" src="photos/typewriter-cutout.png" alt=""><span class="vault-room-label">CASE UNKNOWN / EVIDENCE ARCHIVE</span></div>
+        <div class="vault-room"><img src="photos/desk.jpg" alt=""><img class="vault-writer" src="photos/typewriter-cutout.png" alt=""><span class="vault-room-label">INVESTIGATION LOCKER / EVIDENCE ARCHIVE</span></div>
         <img class="vault-frame" src="photos/evidence-vault.jpg" alt="">
         <div class="vault-door"><img class="vault-door-photo" src="photos/evidence-vault.jpg" alt=""><img class="wheel-backing" src="photos/vault-wheel-backing.png" alt=""><img class="vault-wheel" src="photos/evidence-vault.jpg" alt=""></div>
         <span class="vault-status">SEALED / AWAITING CLEARANCE</span>
@@ -46,8 +47,13 @@
           <button type="button" class="photo-prop drawer-prop" data-object="drawer" aria-label="Open the evidence drawer">
             <img class="drawer-cabinet" src="photos/evidence-drawer.png" alt="Filing cabinet supplied for the investigation" draggable="false">
           </button>
-          <div class="drawer-files" aria-label="Evidence files"></div>
         </div>
+        <section class="drawer-portal" aria-label="Inside the evidence drawer">
+          <div class="drawer-interior" aria-hidden="true"><img src="photos/evidence-drawer.png" alt=""></div>
+          <div class="archive-heading"><span>EVIDENCE ARCHIVE</span><span class="archive-indicator">UNSEALED</span></div>
+          <div class="drawer-files" aria-label="Evidence files"></div>
+          <div class="archive-edge" aria-hidden="true"></div>
+        </section>
         <div class="phone-rig">
           <button type="button" class="photo-prop phone-prop" data-object="phone" aria-label="Answer the photographed telephone">
             <img class="phone-body" src="photos/evidence-phone.jpg" alt="Rotary telephone supplied for the investigation" draggable="false">
