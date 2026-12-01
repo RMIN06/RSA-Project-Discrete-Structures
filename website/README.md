@@ -58,3 +58,14 @@ The footer route is removed. Advance using each scene's action button, or use
 the brand link to return to the vault. ResizeObserver fits each photographic rig
 to the stage while reserving space for its maximum zoom, receiver movement,
 paper feed and input controls. Decorative blood marks do not intercept input.
+
+## Larger scene framing and vault entry
+
+Object frames now fill more of the available stage while accounting for their
+animated zoom. The phone frame excludes the photograph's unused left margin.
+The opening wheel and door lead into one smooth white exposure transition,
+which fades out over the evidence drawer. Reduced motion omits the flash.
+
+Horizontal folder faces remain half visible in overlapping rows. Each file has
+a stationary input strip, and only its face rises on hover or keyboard focus.
+The supplied blood.png provides the decorative marks.

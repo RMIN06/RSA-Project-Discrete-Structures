@@ -9,6 +9,9 @@ export function createPhotoWorld(stage, reduced, onType) {
   const door=stage.querySelector(".vault-door");
   const wheel=stage.querySelector(".vault-wheel");
   const status=stage.querySelector(".vault-status");
+  const flash=stage.querySelector(".scene-flash");
+  let flashMotion;
+  let entering=false;
   const lights=stage.querySelector(".keyboard-lights");
   const keys=new Map();
   [["1234567890",22,62.2,3.48],["QWERTYUIOP",19.7,65.7,3.62],["ASDFGHJKL",17,69.3,3.9],["ZXCVBNM",14.8,73,4.3],[" ",26,77,0]].forEach(([row,x,y,gap])=>{
@@ -49,16 +52,17 @@ export function createPhotoWorld(stage, reduced, onType) {
   const duration=value=>reduced.matches?0:value;
   // Reserve space for paper feed, receiver lift and controls before applying zoom.
   function fitScene() {
-    const w=stage.clientWidth,h=stage.clientHeight,m=24,mobile=w<700;
-    const place=(element,width,ratio,cx,cy)=>{
-      const half=width*.6;
+    const w=stage.clientWidth,h=stage.clientHeight,m=16,mobile=w<700;
+    const place=(element,width,ratio,cx,cy,maxScale=1.05)=>{
+      const half=width*maxScale/2;
       cx=Math.max(half+m,Math.min(w-half-m,cx));
       Object.assign(element.style,{width:width+"px",height:width/ratio+"px",left:(cx-width/2)+"px",top:(cy-width/ratio/2)+"px",right:"auto",bottom:"auto"});
     };
-    place(rig,Math.max(100,Math.min(w-2*m,Math.max(120,h-240)*1.5)/1.12),1.5,w*(mobile?.5:.62),h*.48);
-    place(phoneRig,Math.max(100,Math.min(w-2*m,Math.max(140,h-220)/.86)/1.18),706/433,w*(mobile?.5:.65),h*.56);
-    place(drawerRig,Math.max(100,Math.min(w*(mobile?.72:.43),Math.max(120,h-220)*360/378)),360/378,w*(mobile?.5:.65),h*.54);
-    place(vault,Math.min(w*(mobile?.84:.56),h*(mobile?.67:.82)),1,w*(mobile?.5:.66),h*(mobile?.49:.5));
+    place(rig,Math.max(100,Math.min(w-2*m,Math.max(120,h-180)*1.5)/1.1),1.5,w*(mobile?.5:.61),h*(mobile?.49:.47),1.1);
+    // The phone's empty left photographic margin is outside its visible frame.
+    place(phoneRig,Math.max(100,Math.min(w-2*m,Math.max(140,h-180)*565/433)/1.18),565/433,w*(mobile?.5:.65),h*.49,1.18);
+    place(drawerRig,Math.max(100,Math.min((w-2*m)/1.05,w*(mobile?.88:.51),Math.max(120,h-135)*360/378)),360/378,w*(mobile?.5:.65),h*.51);
+    place(vault,Math.min(w*(mobile?.94:.62),h*(mobile?.72:.88)),1,w*(mobile?.5:.66),h*(mobile?.49:.5),1.03);
   }
   new ResizeObserver(fitScene).observe(stage);
   const views={
@@ -79,6 +83,11 @@ export function createPhotoWorld(stage, reduced, onType) {
   }
   function go(id) {
     cancelAction();
+    flashMotion?.kill();
+    if(entering) {
+      entering=false;
+      flashMotion=gsap.fromTo(flash,{opacity:reduced.matches?0:1},{opacity:0,duration:duration(1.1),ease:"power2.out"});
+    } else gsap.set(flash,{opacity:0});
     travel?.kill();
     scene=id;
     drawerMotion?.kill();
@@ -88,11 +97,13 @@ export function createPhotoWorld(stage, reduced, onType) {
       const entries=id==="notes"?Array.from({length:7},(_,i)=>["A"+(i+1),"note",String(i)]):[["PRIME p","file","p"],["PRIME q","file","q"],["EXPONENT e","file","e"]];
       for(const [label,type,value] of entries) {
         const file=document.createElement("button");file.type="button";file.className="evidence-file";
-        file.dataset[type]=value;file.textContent=label;file.setAttribute("aria-label",type==="note"?"Examine evidence "+label:"Enter "+label);
+        file.dataset[type]=value;file.setAttribute("aria-label",type==="note"?"Examine evidence "+label:"Enter "+label);
+        const face=document.createElement("span");face.className="file-face";face.textContent=label;file.append(face);
+        file.style.setProperty("--file-order",files.childElementCount);
         files.append(file);
       }
       drawerMotion=gsap.timeline().fromTo(drawerFront,{y:-8,z:-8},{y:8,z:30,duration:duration(.65),ease:"power2.out"},0)
-        .fromTo(files,{y:25,opacity:0},{y:0,opacity:1,duration:duration(.5)},duration(.25));
+        .fromTo(files,{y:25,z:45,opacity:0},{y:0,z:45,opacity:1,duration:duration(.5)},duration(.25));
     }
     stage.dataset.phoneState="idle";
     signalSlip.hidden=true;
@@ -102,6 +113,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     stage.dataset.typing="false";
     gsap.set([vault,door,wheel,rig],{clearProps:"transform,opacity"});
     gsap.set(door,{clearProps:"filter"});
+    gsap.set(stage.querySelector(".vault-room"),{scale:1});
     fitScene();
     status.textContent="SEALED / AWAITING CLEARANCE";
     const view=views[id];
@@ -237,11 +249,12 @@ export function createPhotoWorld(stage, reduced, onType) {
       .to(door,{x:-3,duration:duration(.06),repeat:reduced.matches?0:5,yoyo:true},duration(.5))
       .to(door,{rotationY: -108,x:0,filter:"brightness(.4)",duration:duration(1.65),ease:"power2.inOut"},duration(.85))
       .to(vault,{scale:1.02,xPercent:0,duration:duration(1.4),ease:"power2.inOut"},duration(2.25))
-      .to(vault,{opacity:0,duration:duration(.35)},duration(3.5));
+      .to(stage.querySelector(".vault-room"),{scale:1.06,duration:duration(.9),ease:"power2.in"},duration(2.2))
+      .to(flash,{opacity:reduced.matches?0:1,duration:duration(.65),ease:"power2.inOut"},duration(2.45));
     timer=setTimeout(()=>{status.textContent="ACCESS GRANTED";},reduced.matches?0:1400);
     // Keep navigation cancellable even if the browser pauses its animation ticker.
     clearTimeout(sheetTimer);
-    sheetTimer=setTimeout(()=>{action?.progress(1);done();},reduced.matches?0:3900);
+    sheetTimer=setTimeout(()=>{action?.progress(1);entering=true;done();},reduced.matches?0:3200);
   }
 
   function setSignal(state,evidence,done) {
