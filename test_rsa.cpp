@@ -3,7 +3,7 @@
 #define CHECK(condition)                                                     \
     do {                                                                     \
         if (!(condition)) {                                                  \
-            std::cerr << "Check failed at line " << __LINE__ << ": "          \
+            cerr << "Check failed at line " << __LINE__ << ": "          \
                       << #condition << '\n';                                 \
             return 1;                                                        \
         }                                                                    \
@@ -37,7 +37,7 @@ int main() {
     bool threw = false;
     try {
         mod_inverse(2, 6);
-    } catch (const std::invalid_argument &) {
+    } catch (const invalid_argument &) {
         threw = true;
     }
     CHECK(threw);
@@ -45,15 +45,15 @@ int main() {
     CHECK(is_prime(2) && is_prime(2539) && is_prime(1000003));
     CHECK(!is_prime(0) && !is_prime(1) && !is_prime(2537) && !is_prime(561));
 
-    uint64 n;
-    uint64 d;
+    unsigned long long n;
+    unsigned long long d;
     generate_keys(43, 59, 13, n, d);
     CHECK(n == 2537 && d == 937);
 
     threw = false;
     try {
         generate_keys(42, 59, 13, n, d);
-    } catch (const std::invalid_argument &) {
+    } catch (const invalid_argument &) {
         threw = true;
     }
     CHECK(threw);
@@ -61,7 +61,7 @@ int main() {
     threw = false;
     try {
         generate_keys(43, 43, 13, n, d);
-    } catch (const std::invalid_argument &) {
+    } catch (const invalid_argument &) {
         threw = true;
     }
     CHECK(threw);
@@ -69,7 +69,7 @@ int main() {
     threw = false;
     try {
         generate_keys(43, 59, 2, n, d);
-    } catch (const std::invalid_argument &) {
+    } catch (const invalid_argument &) {
         threw = true;
     }
     CHECK(threw);
@@ -86,5 +86,5 @@ int main() {
     CHECK(decrypt_text(encrypt_text("DISCRETE", 2537, 13), 2537, 937) ==
            "DISCRETE");
 
-    std::cout << "All tests passed.\n";
+    cout << "All tests passed.\n";
 }

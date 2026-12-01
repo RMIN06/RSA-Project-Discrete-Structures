@@ -2,17 +2,19 @@
 
 #include <iostream>
 
-typedef unsigned long long uint64;
+using namespace std;
 
-uint64 mul_mod(uint64 a, uint64 b, uint64 m);
-uint64 mod_exp(uint64 b, uint64 n, uint64 m);
-uint64 gcd(uint64 a, uint64 b);
+// These unsigned integers hold the large positive numbers required by RSA.
+
+unsigned long long mul_mod(unsigned long long a, unsigned long long b, unsigned long long m);
+unsigned long long mod_exp(unsigned long long b, unsigned long long n, unsigned long long m);
+unsigned long long gcd(unsigned long long a, unsigned long long b);
 long long extended_gcd(long long a, long long b, long long &s, long long &t);
-uint64 mod_inverse(uint64 a, uint64 m);
-bool is_prime(uint64 n);
-void generate_keys(uint64 p, uint64 q, uint64 e, uint64 &n, uint64 &d);
-uint64 encrypt(uint64 M, uint64 n, uint64 e);
-uint64 decrypt(uint64 C, uint64 n, uint64 d);
-int block_size(uint64 n);
-std::string encrypt_text(const std::string &text, uint64 n, uint64 e);
-std::string decrypt_text(const std::string &blocks, uint64 n, uint64 d);
+unsigned long long mod_inverse(unsigned long long a, unsigned long long m);
+bool is_prime(unsigned long long n);
+void generate_keys(unsigned long long p, unsigned long long q, unsigned long long e, unsigned long long &n, unsigned long long &d);
+unsigned long long encrypt(unsigned long long M, unsigned long long n, unsigned long long e);
+unsigned long long decrypt(unsigned long long C, unsigned long long n, unsigned long long d);
+int block_size(unsigned long long n);
+string encrypt_text(const string &text, unsigned long long n, unsigned long long e);
+string decrypt_text(const string &blocks, unsigned long long n, unsigned long long d);

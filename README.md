@@ -82,3 +82,12 @@ It rejects prime, repeated-prime or invalid public keys and invalid ciphertext.
 Verified C++17 builds of all three executables. All assignment assertions pass;
 the required B10 output remains the output recorded above. The code directly
 includes only iostream, retaining the requested fixed quotient array.
+
+## C++ notation
+
+The code uses `unsigned long long` directly for the project's large nonnegative
+integers, rather than a type alias. `long long` holds signed coefficients in the
+Euclidean back substitution. The only directly included standard header is
+`<iostream>`, and `using namespace std;` lets the code use `cout`, `cin`,
+`string` and `getline` without the `std::` prefix. The existing fixed quotient
+array is retained.
