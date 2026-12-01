@@ -105,6 +105,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     stage.dataset.drawerOpen=String(id==="notes"||id==="key");
     releaseDrawerFiles?.();
     if(id==="notes"||id==="key") {
+      fitScene();
       releaseDrawerFiles=mountDrawerFiles(files,cabinet,id);
       files.inert=true;
       stage.dataset.drawerPhase="approaching";
@@ -117,7 +118,7 @@ export function createPhotoWorld(stage, reduced, onType) {
       // Only after entering its drawer do the individually spaced files appear.
       drawerMotion=gsap.timeline({onComplete:settle,defaults:{ease:"power3.inOut"}})
         .fromTo(drawerRig,{scale:.86,opacity:1},{scale:1,duration:duration(.5)},0)
-        .to(drawerRig,{scale:3.2,x:-stage.clientWidth*.19,y:-stage.clientHeight*.035,duration:duration(1.05),ease:"power3.in"},duration(.45))
+        .to(drawerRig,{scale:3.2,x:-drawerRig.offsetWidth*.22*3.2,y:-drawerRig.offsetHeight*.015*3.2,duration:duration(1.05),ease:"power3.in"},duration(.45))
         .to(drawerRig,{opacity:0,duration:duration(.35)},duration(1.1))
         .fromTo(archive,{autoAlpha:0,scale:.9,y:25},{autoAlpha:1,scale:1,y:0,duration:duration(.8)},duration(1.05))
         .fromTo(files.querySelectorAll(".archive-file-arrival"),{opacity:0,y:40,rotationX:25},{opacity:1,y:0,rotationX:0,duration:duration(.55),stagger:duration(.075),ease:"power3.out"},duration(1.45));
