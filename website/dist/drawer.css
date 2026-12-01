@@ -1,0 +1,14 @@
+/* One intact photograph at rest; no separated cabinet panels or stacked copies. */
+.stage .drawer-rig .drawer-cabinet{mask-image:none;mask-size:100% 100%;mask-repeat:no-repeat}
+.drawer-files{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:none;z-index:2;perspective:1000px}
+.drawer-folder{position:absolute;inset:0;pointer-events:none;z-index:1}
+.drawer-folder[data-active=true]{z-index:3}
+.stage .drawer-rig .drawer-folder-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:0;pointer-events:none;transform:none;transform-origin:65% 50%;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.stage .drawer-rig .drawer-folder[data-active=true] .drawer-folder-art{opacity:1;transform:translateY(-14px) rotateX(2deg);filter:drop-shadow(0 4px 2px #0005)}
+.drawer-folder-target{position:absolute;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;min-height:10px}
+.drawer-folder-target:focus-visible{outline:1px dashed #f0cd8e;outline-offset:2px}
+.drawer-files[inert] .drawer-folder-target{pointer-events:none}
+@media(max-width:700px){.stage .drawer-rig .drawer-folder[data-active=true] .drawer-folder-art{transform:translateY(-10px) rotateX(2deg)}}
+@media(prefers-reduced-motion:reduce){.stage .drawer-rig .drawer-folder-art{transition:none}}
+/* Keep the notes action beside the paper on narrow screens. */
+@media(max-width:700px){.stage[data-scene=notes] .tray{left:6%;right:auto;width:56%;max-width:56%}.stage[data-scene=notes] #hotspot{left:81%!important;bottom:7%;padding-inline:12px}}

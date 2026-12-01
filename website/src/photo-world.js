@@ -1,4 +1,5 @@
 import { gsap } from "gsap";
+import { mountDrawerFiles } from "./drawer-files.js";
 
 export function createPhotoWorld(stage, reduced, onType) {
   const images=[...stage.querySelectorAll(".scene-photo")];
@@ -19,7 +20,8 @@ export function createPhotoWorld(stage, reduced, onType) {
   });
   const drawer=stage.querySelector(".drawer-prop");
   const drawerRig=stage.querySelector(".drawer-rig");
-  const drawerFront=stage.querySelector(".drawer-front");
+  const cabinet=stage.querySelector(".drawer-cabinet");
+  let releaseDrawerFiles;
   const files=stage.querySelector(".drawer-files");
   let drawerMotion;
   let drawerReadyTimer;
@@ -95,45 +97,14 @@ export function createPhotoWorld(stage, reduced, onType) {
     clearTimeout(drawerReadyTimer);
     files.inert=false;
     stage.dataset.drawerOpen=String(id==="notes"||id==="key");
-    files.replaceChildren();
+    releaseDrawerFiles?.();
     if(id==="notes"||id==="key") {
-      const mainRegions=[
-        "polygon(57.8% 40.5%,60% 40.1%,67.5% 39.7%,68.6% 42.5%,88.3% 41.5%,88.3% 43.5%,59% 46.2%,55% 60.8%,53% 61.4%)",
-        "polygon(57% 44.4%,86.9% 42.2%,87.4% 44.8%,60.5% 47.8%,56% 60.7%,54% 61.7%)",
-        "polygon(60.3% 46.6%,67.2% 45.6%,68.3% 44.2%,91% 44.2%,90% 54%,55.6% 61.7%)"
-      ];
-      const shapes=[
-        {points:[[171,198],[175,197],[175,220],[172,218]],x:-32,y:-35,hit:[47.5,52,2,7]},
-        {points:[[177,196],[181,195],[181,225],[177,222]],x:-22,y:-26,hit:[49.2,51.6,2,8]},
-        {points:[[183,194],[187,193],[187,229],[183,226]],x:-12,y:-17,hit:[50.8,51,2,9]},
-        {points:[[189,192],[193,191],[193,232],[189,229]],x:-2,y:-8,hit:[52.5,50.5,2,10]},
-        {clip:mainRegions[0],x:-10,y:-24,hit:[58,40,29,3]},
-        {clip:mainRegions[1],x:0,y:4,hit:[57,43.2,30,2.2]},
-        {clip:mainRegions[2],x:10,y:32,hit:[60,46,30,2.8]}
-      ];
-      const selected=id==="notes"?shapes:shapes.slice(4);
-      selected.forEach((shape,index)=>{
-        const label=id==="notes"?"Examine evidence A"+(index+1):["PRIME p","PRIME q","EXPONENT e"][index];
-        const layer=document.createElement("div");layer.className="native-file"+(shape.points?" file-spine":"");
-        layer.style.setProperty("--file-x",shape.x+"px");layer.style.setProperty("--file-y",shape.y+"px");
-        const art=document.createElement("img");art.src="photos/evidence-drawer.png";art.alt="";art.draggable=false;art.className="native-file-art";
-        art.style.clipPath=shape.clip||"polygon("+shape.points.map(([x,y])=>(x/360*100)+"% "+(y/378*100)+"%").join(",")+")";
-        art.setAttribute("aria-hidden","true");
-        const target=document.createElement("button");target.type="button";target.className="native-file-target";
-        if(id==="notes") target.dataset.note=String(index);else target.dataset.file=["p","q","e"][index];
-        target.setAttribute("aria-label",label);target.title=label;
-        let [left,top,width,height]=shape.hit;
-        if(shape.points) {left=53+(left-53)*1.4;width*=1.4;}
-        Object.assign(target.style,{left:left+"%",top:top+"%",width:width+"%",height:height+"%"});
-        layer.append(art,target);files.append(layer);
-      });
+      releaseDrawerFiles=mountDrawerFiles(files,cabinet,id);
       files.inert=true;
-      drawerMotion=gsap.timeline()
-        .fromTo(drawerRig,{scale:.82,rotationY:-7},{scale:1.05,rotationY:0,duration:duration(.8),ease:"power3.inOut"},0)
-        .fromTo(drawerFront,{y:-8,z:-8},{y:8,z:30,duration:duration(.55),ease:"power2.out"},duration(.55))
-        .fromTo(files,{y:16,z:0,opacity:0},{y:0,z:0,opacity:1,duration:duration(.45)},duration(.85));
-      drawerReadyTimer=setTimeout(()=>{drawerMotion?.progress(1);files.inert=false;},reduced.matches?0:1350);
+      drawerMotion=gsap.timeline().fromTo(drawerRig,{scale:.82,rotationY:-7},{scale:1.05,rotationY:0,duration:duration(.8),ease:"power3.inOut"},0);
+      drawerReadyTimer=setTimeout(()=>{drawerMotion?.progress(1);files.inert=false;},reduced.matches?0:850);
     }
+
     stage.dataset.phoneState="idle";
     signalSlip.hidden=true;
     dialNumber.textContent="";
@@ -222,8 +193,7 @@ export function createPhotoWorld(stage, reduced, onType) {
       sheetTimer=setTimeout(()=>{sheetMotion?.progress(1);ready?.();},reduced.matches?0:700);
       return;
     }
-    sheetMotion.to(drawerFront,{y:10,z:35,rotationX:-2,duration:duration(.3)},0)
-      .fromTo(veil,{opacity:0},{opacity:1,duration:duration(.24)},0)
+    sheetMotion.fromTo(veil,{opacity:0},{opacity:1,duration:duration(.24)},0)
       .fromTo(dossier,{y:15,rotationX:15,rotationZ:-2,scale:.9,opacity:0},{y:0,rotationX:0,rotationZ:-1,scale:1,opacity:1,duration:duration(.55),ease:"power3.out"},0);
     sheetTimer=setTimeout(()=>{sheetMotion?.progress(1);ready?.();},reduced.matches?0:600);
   }
