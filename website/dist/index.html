@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10100e">
   <meta name="description" content="An RSA investigation told through real photographs, evidence, and interactive cryptography.">
-  <title>Case 3233 — The RSA Investigation</title>
+  <title>Case Unknown — The RSA Investigation</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="case.js"></script>
 </head>
@@ -25,8 +25,9 @@
       </div>
       <div class="shade" aria-hidden="true"></div>
       <div class="scene-flash" aria-hidden="true"></div>
+      <svg class="blood-marks" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true"><g fill="#7b201b"><path d="M105 103c-16-12-29 9-12 19 21 9 33-7 12-19Zm-21 32 5-1 2 24-4 10-3-11Z"/><circle cx="119" cy="91" r="3"/><circle cx="76" cy="118" r="2"/><circle cx="128" cy="126" r="5"/><path d="m1081 540 13-8 15 5 2 12-12 8-20-5Zm19 15 4-1-1 36-3 12-2-14Z"/><circle cx="1118" cy="529" r="4"/><circle cx="1073" cy="565" r="3"/><circle cx="1130" cy="561" r="2"/><path d="m225 699 20-10 10 5-7 13-23 5-9-6Z"/><circle cx="263" cy="716" r="4"/><circle cx="212" cy="687" r="3"/></g></svg>
       <div class="vault-set" id="vault-set" aria-hidden="true">
-        <div class="vault-room"><img src="photos/desk.jpg" alt=""><img class="vault-writer" src="photos/typewriter-cutout.png" alt=""><span class="vault-room-label">CASE 3233 / EVIDENCE ARCHIVE</span></div>
+        <div class="vault-room"><img src="photos/desk.jpg" alt=""><img class="vault-writer" src="photos/typewriter-cutout.png" alt=""><span class="vault-room-label">CASE UNKNOWN / EVIDENCE ARCHIVE</span></div>
         <img class="vault-frame" src="photos/evidence-vault.jpg" alt="">
         <div class="vault-door"><img src="photos/evidence-vault.jpg" alt=""><img class="vault-wheel" src="photos/evidence-vault.jpg" alt=""></div>
         <span class="vault-status">SEALED / AWAITING CLEARANCE</span>
@@ -40,10 +41,13 @@
           <span class="keyboard-lights" aria-hidden="true"></span>
         </button>
         </div>
-        <button type="button" class="photo-prop drawer-prop" data-object="drawer" aria-label="Open the photographed filing drawer">
-          <img src="photos/desk.jpg" alt="Photographed filing drawers" draggable="false">
-          <span class="drawer-tag">KEY MATERIAL</span>
-        </button>
+        <div class="drawer-rig">
+          <button type="button" class="photo-prop drawer-prop" data-object="drawer" aria-label="Open the evidence drawer">
+            <img class="drawer-cabinet" src="photos/evidence-drawer.png" alt="Filing cabinet supplied for the investigation" draggable="false">
+            <img class="drawer-front" src="photos/evidence-drawer.png" alt="" draggable="false" aria-hidden="true">
+          </button>
+          <div class="drawer-files" aria-label="Evidence files"></div>
+        </div>
         <div class="phone-rig">
           <button type="button" class="photo-prop phone-prop" data-object="phone" aria-label="Answer the photographed telephone">
             <img class="phone-body" src="photos/evidence-phone.jpg" alt="Rotary telephone supplied for the investigation" draggable="false">
@@ -76,15 +80,6 @@
       </div>
     </section>
 
-    <nav class="route" aria-label="Investigation route">
-      <a href="#vault" aria-current="step"><small>01</small> Vault</a>
-      <a href="#notes"><small>02</small> Notes</a>
-      <a href="#key"><small>03</small> Key lab</a>
-      <a href="#encrypt"><small>04</small> Encrypt</a>
-      <a href="#decrypt"><small>05</small> Decrypt</a>
-      <a href="#intercept"><small>06</small> Intercept</a>
-      <a href="#debrief"><small>07</small> Debrief</a>
-    </nav>
   </main>
   <details class="photo-credits"><summary>Photography</summary><p><a href="https://unsplash.com/photos/gray-vault-1AucbckEJWk">Vault · Unsplash</a><a href="https://unsplash.com/photos/an-old-fashioned-desk-with-a-typewriter-on-it-sLoYaRoD-Gg">Bletchley Park · Andy Kennedy</a><a href="https://unsplash.com/photos/an-old-fashioned-typewriter-sitting-on-a-table-Wv8skySf7Lw">Typewriter · Annie Spratt</a></p></details>
   <noscript>This investigation needs JavaScript to animate the scenes and run the cipher.</noscript>

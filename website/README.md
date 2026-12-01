@@ -47,3 +47,14 @@ animated overlays rather than mechanically articulated video footage.
 Animations lock the next action until their result is ready. Navigation cancels
 pending animation work. Reduced motion shows each result immediately. The header,
 scene and route occupy a single viewport with no document scrolling.
+
+## Case Unknown framing and evidence drawer
+
+The supplied drawer image has a sliding front and individually selectable files.
+A1-A7 expose the hand-computation evidence. The three key-lab files focus the
+prime p, prime q or exponent e input. Only the hovered or focused file lifts.
+
+The footer route is removed. Advance using each scene's action button, or use
+the brand link to return to the vault. ResizeObserver fits each photographic rig
+to the stage while reserving space for its maximum zoom, receiver movement,
+paper feed and input controls. Decorative blood marks do not intercept input.

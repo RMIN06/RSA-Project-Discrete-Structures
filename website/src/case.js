@@ -8,7 +8,7 @@ const worked = source + "/blob/570e210a21ef1b814fbca257856d417e84b5365a/output/p
 const readme = source + "/blob/3ecffafb9e9611e9a7b898c69afca419222f78eb/README.md";
 
 const chapters = {
-  vault: "Case 3233.", notes: "Follow the paper trail.", key: "Forge the key.",
+  vault: "CASE<br>UNKNOWN", notes: "Follow the paper trail.", key: "Forge the key.",
   encrypt: "Seal the message.", decrypt: "Recover the truth.", intercept: "Trace the signal.", debrief: "Case closed."
 };
 
@@ -188,9 +188,7 @@ function draw() {
   let output = "";
 
   if (active === "notes") {
-    edit = '<div class="note-keys fallback" aria-label="Notes">' + notes.map((_, index) =>
-      '<button type="button" data-note="' + index + '" aria-pressed="' + (noteIndex === index) + '">A' + (index + 1) + '</button>'
-    ).join("") + '</div>';
+    edit = "";
     output = '<h2>A' + (noteIndex + 1) + ' · ' + title + '</h2>' + equations.map(data).join("");
   } else if (active === "key") {
     edit = keyEditor();
@@ -470,8 +468,12 @@ document.addEventListener("click", event => {
     if (!working && !sheetClosing) putAway("");
   } else if (control === sheetSubmit) {
     primary();
-  } else if (control.dataset.object === "drawer") {
+  } else if (control.dataset.file) {
     openInput();
+    controls.querySelector('#key-' + control.dataset.file)?.focus({preventScroll:true});
+  } else if (control.dataset.object === "drawer") {
+    if(active === "notes") selectNote(noteIndex);
+    else openInput();
   } else if (control.dataset.object === "typewriter") {
     if (active === "encrypt" && !encoded || active === "decrypt" && !decrypted) openInput();
     else primary();

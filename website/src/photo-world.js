@@ -15,6 +15,10 @@ export function createPhotoWorld(stage, reduced, onType) {
     [...row].forEach((char,index)=>{const light=document.createElement("i");light.style.left=(x+index*gap)+"%";light.style.top=y+"%";lights.append(light);keys.set(char,light);});
   });
   const drawer=stage.querySelector(".drawer-prop");
+  const drawerRig=stage.querySelector(".drawer-rig");
+  const drawerFront=stage.querySelector(".drawer-front");
+  const files=stage.querySelector(".drawer-files");
+  let drawerMotion;
   const phone=stage.querySelector(".phone-prop");
   const phoneRig=stage.querySelector(".phone-rig");
   const receiver=stage.querySelector(".phone-receiver");
@@ -43,6 +47,20 @@ export function createPhotoWorld(stage, reduced, onType) {
   let input="";
   let output="";
   const duration=value=>reduced.matches?0:value;
+  // Reserve space for paper feed, receiver lift and controls before applying zoom.
+  function fitScene() {
+    const w=stage.clientWidth,h=stage.clientHeight,m=24,mobile=w<700;
+    const place=(element,width,ratio,cx,cy)=>{
+      const half=width*.6;
+      cx=Math.max(half+m,Math.min(w-half-m,cx));
+      Object.assign(element.style,{width:width+"px",height:width/ratio+"px",left:(cx-width/2)+"px",top:(cy-width/ratio/2)+"px",right:"auto",bottom:"auto"});
+    };
+    place(rig,Math.max(100,Math.min(w-2*m,Math.max(120,h-240)*1.5)/1.12),1.5,w*(mobile?.5:.62),h*.48);
+    place(phoneRig,Math.max(100,Math.min(w-2*m,Math.max(140,h-220)/.86)/1.18),706/433,w*(mobile?.5:.65),h*.56);
+    place(drawerRig,Math.max(100,Math.min(w*(mobile?.72:.43),Math.max(120,h-220)*360/378)),360/378,w*(mobile?.5:.65),h*.54);
+    place(vault,Math.min(w*(mobile?.84:.56),h*(mobile?.67:.82)),1,w*(mobile?.5:.66),h*(mobile?.49:.5));
+  }
+  new ResizeObserver(fitScene).observe(stage);
   const views={
     vault:{image:"locker",x:56,y:50,zoom:1.06},
     notes:{image:"desk",x:50,y:61,zoom:1.1},
@@ -63,6 +81,19 @@ export function createPhotoWorld(stage, reduced, onType) {
     cancelAction();
     travel?.kill();
     scene=id;
+    drawerMotion?.kill();
+    stage.dataset.drawerOpen=String(id==="notes"||id==="key");
+    files.replaceChildren();
+    if(id==="notes"||id==="key") {
+      const entries=id==="notes"?Array.from({length:7},(_,i)=>["A"+(i+1),"note",String(i)]):[["PRIME p","file","p"],["PRIME q","file","q"],["EXPONENT e","file","e"]];
+      for(const [label,type,value] of entries) {
+        const file=document.createElement("button");file.type="button";file.className="evidence-file";
+        file.dataset[type]=value;file.textContent=label;file.setAttribute("aria-label",type==="note"?"Examine evidence "+label:"Enter "+label);
+        files.append(file);
+      }
+      drawerMotion=gsap.timeline().fromTo(drawerFront,{y:-8,z:-8},{y:8,z:30,duration:duration(.65),ease:"power2.out"},0)
+        .fromTo(files,{y:25,opacity:0},{y:0,opacity:1,duration:duration(.5)},duration(.25));
+    }
     stage.dataset.phoneState="idle";
     signalSlip.hidden=true;
     dialNumber.textContent="";
@@ -71,6 +102,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     stage.dataset.typing="false";
     gsap.set([vault,door,wheel,rig],{clearProps:"transform,opacity"});
     gsap.set(door,{clearProps:"filter"});
+    fitScene();
     status.textContent="SEALED / AWAITING CLEARANCE";
     const view=views[id];
     const photo=images.find(image=>image.dataset.photo===view.image);
@@ -86,7 +118,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     hotspot.style.left=(id==="vault"?68:id==="notes"?76:64)+"%";
     hotspot.style.top=(id==="vault"?65:id==="notes"?58:64)+"%";
     hotspot.style.transform="translate(-50%,-50%)";
-    gsap.fromTo(props,{y:40,rotationY:6,opacity:0},{y:0,rotationY:0,opacity:1,duration:duration(.7),ease:"power3.out"});
+    gsap.fromTo(props,{y:12,rotationY:0,opacity:0},{y:0,rotationY:0,opacity:1,duration:duration(.7),ease:"power3.out"});
   }
   function animatePaper(text,label,done) {
     cancelAction();
@@ -127,7 +159,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     else if(kind==="encode") animatePaper(input,"ENCODED",done);
     else {
       const evidence=document.querySelector("#exhibit");
-      gsap.fromTo(evidence,{rotation:4,y:35,opacity:0},{rotation:-1,y:0,opacity:1,duration:duration(.42),ease:"power3.out"});
+      gsap.fromTo(evidence,{rotation:2,y:12,opacity:0},{rotation:-1,y:0,opacity:1,duration:duration(.42),ease:"power3.out"});
       done();
     }
   }
@@ -142,15 +174,15 @@ export function createPhotoWorld(stage, reduced, onType) {
     stage.querySelector("#dossier-title").textContent=label;
     sheetMotion=gsap.timeline();
     if(atWriter) {
-      sheetMotion.to(rig,{scale:matchMedia("(max-width:650px)").matches?1.08:1.12,xPercent:matchMedia("(max-width:650px)").matches?0:-10,y:-5,duration:duration(.65),ease:"power3.inOut"},0)
+      sheetMotion.to(rig,{scale:1.08,xPercent:0,y:0,duration:duration(.65),ease:"power3.inOut"},0)
         .fromTo(veil,{opacity:0},{opacity:1,duration:duration(.4)},duration(.25))
-        .fromTo(dossier,{y:65,rotationX:18,rotationZ:0,scale:.96,opacity:0},{y:0,rotationX:0,rotationZ:0,scale:1,opacity:1,duration:duration(.4)},duration(.25));
+        .fromTo(dossier,{y:8,rotationX:10,rotationZ:0,scale:.96,opacity:0},{y:0,rotationX:0,rotationZ:0,scale:1,opacity:1,duration:duration(.4)},duration(.25));
       sheetTimer=setTimeout(()=>{sheetMotion?.progress(1);ready?.();},reduced.matches?0:700);
       return;
     }
-    sheetMotion.to(drawer,{y:20,z:65,rotationX:-4,duration:duration(.3)},0)
+    sheetMotion.to(drawerFront,{y:10,z:35,rotationX:-2,duration:duration(.3)},0)
       .fromTo(veil,{opacity:0},{opacity:1,duration:duration(.24)},0)
-      .fromTo(dossier,{y:160,rotationX:32,rotationZ:-8,scale:.83},{y:0,rotationX:0,rotationZ:-1,scale:1,duration:duration(.55),ease:"back.out(1.05)"},0);
+      .fromTo(dossier,{y:15,rotationX:15,rotationZ:-2,scale:.9,opacity:0},{y:0,rotationX:0,rotationZ:-1,scale:1,opacity:1,duration:duration(.55),ease:"power3.out"},0);
     sheetTimer=setTimeout(()=>{sheetMotion?.progress(1);ready?.();},reduced.matches?0:600);
   }
   function closeSheet(label,done) {
@@ -160,7 +192,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     const close=gsap.timeline();
     sheetMotion=close;
     if(label) close.fromTo(dossierSeal,{scale:2,rotation:-25,opacity:0},{scale:1,rotation:-10,opacity:1,duration:duration(.16)});
-    close.to(dossier,{y:180,rotationX:-28,rotationZ:9,opacity:0,scale:.9,duration:duration(.32),ease:"power2.in"},label?duration(.35):0)
+    close.to(dossier,{y:10,rotationX:-12,rotationZ:2,opacity:0,scale:.94,duration:duration(.32),ease:"power2.in"},label?duration(.35):0)
       .to(veil,{opacity:0,duration:duration(.25)},"<")
       .to(drawer,{y:0,z:0,rotationX:0,duration:duration(.3)},"<");
     sheetTimer=setTimeout(()=>{
@@ -204,7 +236,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     action.to(wheel,{rotation:110,duration:duration(.75),ease:"power2.inOut"},0)
       .to(door,{x:-3,duration:duration(.06),repeat:reduced.matches?0:5,yoyo:true},duration(.5))
       .to(door,{rotationY: -108,x:0,filter:"brightness(.4)",duration:duration(1.65),ease:"power2.inOut"},duration(.85))
-      .to(vault,{scale:1.65,xPercent:-18,duration:duration(1.4),ease:"power2.inOut"},duration(2.25))
+      .to(vault,{scale:1.02,xPercent:0,duration:duration(1.4),ease:"power2.inOut"},duration(2.25))
       .to(vault,{opacity:0,duration:duration(.35)},duration(3.5));
     timer=setTimeout(()=>{status.textContent="ACCESS GRANTED";},reduced.matches?0:1400);
     // Keep navigation cancellable even if the browser pauses its animation ticker.
@@ -236,13 +268,13 @@ export function createPhotoWorld(stage, reduced, onType) {
     let seconds;
     if(state===1) {
       onType?.("open");
-      action.to(receiver,{yPercent:-22,xPercent:3,rotationZ:-10,rotationX:14,z:70,duration:duration(.75)},0)
-        .to(phoneRig,{rotationY:-6,rotationX:3,duration:duration(.65)},0);
+      action.to(receiver,{yPercent:-10,xPercent:1,rotationZ:-5,rotationX:5,z:15,duration:duration(.75)},0)
+        .to(phoneRig,{rotationY:-3,rotationX:2,duration:duration(.65)},0);
       seconds=1.15;
     } else if(state===2) {
       const mobile=matchMedia("(max-width:650px)").matches;
-      action.to(receiver,{yPercent:-30,xPercent:6,rotationZ:-14,duration:duration(.5)},0)
-        .to(phoneRig,{scale:mobile?1.35:1.48,xPercent:mobile?-9:-18,yPercent:mobile?-5:4,rotationX:8,rotationY:-5,duration:duration(.65)},0);
+      action.to(receiver,{yPercent:-12,xPercent:1,rotationZ:-6,duration:duration(.5)},0)
+        .to(phoneRig,{scale:1.15,xPercent:0,yPercent:0,rotationX:3,rotationY:-2,duration:duration(.65)},0);
       let position=.7;
       for(const digit of evidence.e) {
         const number=Number(digit)||10;
@@ -255,7 +287,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     } else {
       onType?.("transfer");
       action.to(phoneRig,{scale:1,xPercent:0,yPercent:0,rotationX:0,rotationY:0,duration:duration(.7)},0)
-        .to(receiver,{yPercent:-35,xPercent:8,rotationZ:-17,rotationX:20,z:110,duration:duration(.65)},0)
+        .to(receiver,{yPercent:-14,xPercent:1,rotationZ:-7,rotationX:6,z:20,duration:duration(.65)},0)
         .fromTo(waves,{scaleY:.15,opacity:0},{scaleY:1,opacity:1,stagger:.07,repeat:reduced.matches?0:5,yoyo:true,duration:duration(.16)},duration(.4));
       let count=0;
       if(!reduced.matches) typing=setInterval(()=>{
