@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="drawer.css">
   <link rel="stylesheet" href="horror.css">
+  <link rel="stylesheet" href="typewriter.css">
   <script type="module" src="case.js"></script>
 </head>
 <body>
@@ -36,9 +37,8 @@
       </div>
       <div class="object-stage" id="object-stage">
         <div class="writer-rig">
-        <div class="typing-paper" id="typing-paper" aria-live="off"><small>RSA / TRANSCRIPT</small><pre id="typed-lines"></pre><span class="paper-stamp" id="paper-stamp"></span></div>
         <button type="button" class="photo-prop typewriter-prop" data-object="typewriter" aria-label="Operate the photographed typewriter">
-          <span class="machine"><img src="photos/typewriter-cutout.png" alt="Photographic typewriter cutout" draggable="false"></span>
+          <span class="machine"><img src="photos/typewriter-cutout.png" alt="Photographic typewriter cutout" draggable="false"><span class="typing-paper" id="typing-paper" aria-live="off"><span id="typed-lines"></span><span class="paper-stamp" id="paper-stamp"></span></span></span>
           <span class="key-impact" aria-hidden="true"></span>
           <span class="keyboard-lights" aria-hidden="true"></span>
         </button>

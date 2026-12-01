@@ -104,3 +104,23 @@ The browser reported no JavaScript errors. Automated RSA tests also pass.
 
 The Nosifer font is bundled in `dist/fonts/` with its SIL Open Font License.
 Source: https://github.com/google/fonts/tree/main/ofl/nosifer
+
+## Spoken transmission and real typewriter paper
+
+The final phone action speaks the actual recovered message through the browser's
+Web Speech API, preferring a local English device voice. It preserves decoded
+padding, lowers ambience while speaking and stops on mute, editing, navigation
+or a hidden tab. Written results remain available if speech is unsupported.
+No prerecorded message, external TTS service or new runtime library is used.
+
+The typewriter's ink is transparent and aligned to the exposed photographed sheet.
+It is nested inside the same machine transform as the photograph, so typing,
+zoom and carriage vibration move them together. Output scrolls within that
+physical paper area; the separate floating rectangle and vertical lift are gone.
+Encoding, encryption, recovery and stamps retain their calculated results.
+
+Verified in Chrome with the custom n=143, e=7 SECRET intercept: speech entered
+its playing state and completed normally. The STOP round trip with p=43, q=59,
+e=13 produced 2081 2182 and recovered STOP on the real paper. Desktop and mobile
+390x844 checks kept the ink inside the photographic sheet. All nine automated
+RSA and speech lifecycle checks pass.

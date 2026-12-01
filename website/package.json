@@ -10,7 +10,7 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/case.js --bundle --format=esm --minify --outfile=dist/case.js",
-    "test": "node --test tests/rsa.test.js"
+    "test": "node --test tests/rsa.test.js tests/phone-voice.test.js"
   },
   "private": true
 }

@@ -1,7 +1,7 @@
 import { gsap } from "gsap";
 import { mountDrawerFiles } from "./drawer-files.js";
 
-export function createPhotoWorld(stage, reduced, onType) {
+export function createPhotoWorld(stage, reduced, onType, voice) {
   const images=[...stage.querySelectorAll(".scene-photo")];
   const props=stage.querySelector("#object-stage");
   const machine=stage.querySelector(".typewriter-prop");
@@ -80,6 +80,7 @@ export function createPhotoWorld(stage, reduced, onType) {
   };
 
   function cancelAction() {
+    voice?.stop();
     action?.kill();
     clearTimeout(timer);
     clearInterval(typing);
@@ -159,9 +160,9 @@ export function createPhotoWorld(stage, reduced, onType) {
     stamp.textContent="";
     stage.dataset.operating="true";
     action=gsap.timeline({defaults:{ease:"power2.out"}});
-    action.fromTo(paper,{y:15,rotation:0,opacity:0},{y:-55,rotation:0,opacity:1,duration:duration(.38)},0)
-      .fromTo(machine,{rotationY:-3},{rotationY:0,duration:duration(.38)},0)
-      .to(machine,{x:-3,y:1,duration:duration(.045),repeat:reduced.matches?0:15,yoyo:true,ease:"none"},duration(.2))
+    action.fromTo(paper,{opacity:.3},{opacity:1,duration:duration(.38)},0)
+      .fromTo(machine,{rotationY:-1.2},{rotationY:0,duration:duration(.38)},0)
+      .to(machine,{x:-1.5,y:.6,duration:duration(.045),repeat:reduced.matches?0:15,yoyo:true,ease:"none"},duration(.2))
       .fromTo(stage.querySelector(".key-impact"),{opacity:0},{opacity:.65,repeat:reduced.matches?0:9,yoyo:true,duration:duration(.055)},duration(.25));
     const total=Math.min(text.length,100);
     let letters=0;
@@ -171,7 +172,7 @@ export function createPhotoWorld(stage, reduced, onType) {
         typed.textContent=text.slice(0,letters);
         strike(text[Math.max(0,letters-1)]);
         onType?.();
-        gsap.to(paper,{y:-55-Math.min(35,letters/2),duration:.1,overwrite:"auto"});
+        typed.scrollTop=typed.scrollHeight;
         if(letters===total) clearInterval(typing);
       },45);
     }
@@ -197,6 +198,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     }
   }
   function openSheet(label, ready) {
+    voice?.stop();
     clearTimeout(sheetTimer);
     sheetMotion?.kill();
     veil.hidden=false;
@@ -257,7 +259,7 @@ export function createPhotoWorld(stage, reduced, onType) {
     stamp.textContent="";
     typed.textContent=text||"▌";
     typed.scrollTop=typed.scrollHeight;
-    gsap.to(paper,{y:-Math.min(65,12+Math.ceil(text.length/22)*10),opacity:1,duration:duration(.15),overwrite:"auto"});
+    gsap.to(paper,{opacity:1,duration:duration(.15),overwrite:"auto"});
     if(char) {strike(char);onType?.();}
   }
   function open(done) {
@@ -318,6 +320,8 @@ export function createPhotoWorld(stage, reduced, onType) {
       seconds=position+.25;
     } else {
       onType?.("transfer");
+      // Called from the Listen action so speech starts with the real transmission.
+      voice?.speak(evidence.message);
       action.to(phoneRig,{scale:1,xPercent:0,yPercent:0,rotationX:0,rotationY:0,duration:duration(.7)},0)
         .to(receiver,{yPercent:-14,xPercent:1,rotationZ:-7,rotationX:6,z:20,duration:duration(.65)},0)
         .fromTo(waves,{scaleY:.15,opacity:0},{scaleY:1,opacity:1,stagger:.07,repeat:reduced.matches?0:5,yoyo:true,duration:duration(.16)},duration(.4));

@@ -2,6 +2,7 @@ import { animate, stagger } from "motion";
 import { playRoomTone } from "./ambience.js";
 import { horrorTitle, mountHorrorInteractions, playEvilLaugh } from "./horror.js";
 import { createPhotoWorld } from "./photo-world.js";
+import { createPhoneVoice } from "./phone-voice.js";
 import { assignmentIntercept, buildKey, blockSize, encode, encrypt, decrypt } from "./rsa.js";
 import { parseIntercept, recoverFactors } from "./intercept.js";
 
@@ -32,7 +33,6 @@ const controls = document.querySelector("#controls");
 const hotspot = document.querySelector("#hotspot");
 const soundButton = document.querySelector("#sound");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const world = createPhotoWorld(stage, reduced, kind => playSound(kind || "click"));
 const tray = document.querySelector("#mission");
 const dossierContent = document.querySelector("#dossier-content");
 const veil = document.querySelector("#dossier-veil");
@@ -70,6 +70,13 @@ let audioArmed=false;
 let audioBus;
 let noise;
 let lastLaugh = -2;
+let phoneSpeaking = false;
+const phoneVoice = createPhoneVoice({onState(state) {
+  stage.dataset.phoneVoice = state;
+  phoneSpeaking = state === "speaking";
+  syncAudio();
+}});
+const world = createPhotoWorld(stage, reduced, kind => playSound(kind || "click"), phoneVoice);
 
 function playSound(kind = "click") {
   if (!sound || !window.AudioContext || (!audio && !audioArmed)) return;
@@ -133,12 +140,13 @@ function syncAudio() {
   if (!audioBus) return;
   const time = audio.currentTime;
   audioBus.gain.cancelScheduledValues(time);
-  audioBus.gain.setTargetAtTime(sound && !document.hidden ? 1 : 0, time, .07);
+  audioBus.gain.setTargetAtTime(sound && !document.hidden ? (phoneSpeaking ? .18 : 1) : 0, time, .07);
 }
 
 function syncSound() {
   soundButton.setAttribute("aria-pressed", String(sound));
   soundButton.lastElementChild.textContent = sound ? "Sound on" : "Sound off";
+  phoneVoice.setEnabled(sound && !document.hidden);
   syncAudio();
 }
 
@@ -610,7 +618,11 @@ controls.addEventListener("submit", event => {
 });
 
 window.addEventListener("popstate", () => show(route.includes(location.hash.slice(1)) ? location.hash.slice(1) : "vault"));
-document.addEventListener("visibilitychange", syncAudio);
+document.addEventListener("visibilitychange", () => {
+  phoneVoice.setEnabled(sound && !document.hidden);
+  syncAudio();
+});
+window.addEventListener("pagehide", () => phoneVoice.stop());
 document.addEventListener("pointerdown", event => {
   audioArmed=true;
   if (!audio && !event.target.closest("#sound")) playSound("start");
