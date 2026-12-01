@@ -284,6 +284,7 @@ function show(id, focus = true) {
     id = "key";
     history.replaceState(null, "", "#key");
   }
+  factorSearch?.abort();
   active = id;
   sheetOpen = false;
   sheetClosing = false;
@@ -368,7 +369,7 @@ function useObject(kind, index) {
   else primary();
 }
 
-function primary() {
+async function primary() {
   if (working || sheetClosing) return;
   error = "";
 
@@ -445,19 +446,29 @@ function primary() {
       controls.querySelector("input")?.focus();
     }
   } else if (active === "intercept") {
-    if (clue === 3) {
-      playSound();
-      navigate("debrief");
-    } else {
-      const next = clue + 1;
-      setWorking(true);
-      world.setSignal(next, signalEvidence(), () => {
-        clue = next;
-        setWorking(false);
-        draw();
-        reveal();
-        playSound("reveal");
-      });
+    if (!intercept || sheetOpen) {
+      if (!sheetOpen) {openInput();return;}
+      try {
+        intercept=parseIntercept(interceptInput);
+        recoveredFactors=undefined;recoveredKey=undefined;recoveredIntercept=undefined;clue=0;
+        putAway("LOADED",()=>{world.setSignal(0,signalEvidence());draw();});
+      } catch(exception) {error=exception.message;draw();}
+      return;
+    }
+    if (clue === 3) {navigate("debrief");return;}
+    const next=clue+1;
+    setWorking(true);
+    try {
+      if(next===1) {
+        factorSearch=new AbortController();
+        recoveredFactors=await recoverFactors(intercept.n,factorSearch.signal,p=>{exhibit.textContent="Trial divisors through "+p;});
+        if(factorSearch.signal.aborted || active!=="intercept") return;
+      } else if(next===2) recoveredKey=buildKey({p:recoveredFactors[0],q:recoveredFactors[1],e:intercept.e});
+      else recoveredIntercept=decrypt(intercept.ciphertext,recoveredKey);
+      world.setSignal(next,signalEvidence(),()=>{clue=next;setWorking(false);draw();reveal();playSound("reveal");});
+    } catch(exception) {
+      if(exception.name==="AbortError") return;
+      error=exception.message;setWorking(false);draw();
     }
   } else {
     playSound();
@@ -466,8 +477,8 @@ function primary() {
 }
 
 function signalEvidence() {
-  return {factors:toy.factors.map(String), e:String(toy.e), phi:String(recoveredKey?.phi),
-    d:String(recoveredKey?.d), message:decrypt(toy.ciphertext,toyKey).message};
+  return {factors:recoveredFactors?.map(String)||[],e:String(intercept?.e||""),phi:String(recoveredKey?.phi||""),
+    d:String(recoveredKey?.d||""),message:recoveredIntercept?.message||""};
 }
 
 document.addEventListener("click", event => {
