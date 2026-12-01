@@ -83,7 +83,7 @@ export function encode(message, key) {
     groups.push(part);
     values.push(value);
   }
-  return { cleaned, groups, values };
+  return { cleaned, groups, values, padding:padded.length-cleaned.length };
 }
 
 export function encrypt(values, { e, n }) {

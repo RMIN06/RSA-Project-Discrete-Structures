@@ -208,7 +208,7 @@ function draw() {
     if (key) output = metrics([["n", key.n], ["φ", key.phi], ["e", key.e], ["d", key.d], ["Letters per block", blockSize(key.n)]]);
   } else if (active === "encrypt") {
     edit = editor("plaintext", "Message", message, 48);
-    output = encoded ? metrics([["Blocks", encoded.groups.join(" · ")], ["M", encoded.values.join(" ")],
+    output = encoded ? metrics([["Blocks", encoded.groups.join(" · ")], ["M", encoded.values.join(" ")], ["Padding X", encoded.padding],
       ...(ciphertext ? [["C = Mᵉ mod n", ciphertext]] : [])]) : metrics([["Encoding", "A = 00 ⋯ Z = 25"], ["e", key.e], ["n", key.n]]);
   } else if (active === "decrypt") {
     edit = editor("ciphertext", "Ciphertext", decryptInput, 480);
@@ -218,7 +218,7 @@ function draw() {
       [["n / e", intercept?.n + " / " + intercept?.e], ["C", intercept?.ciphertext]],
       [["Trial division", recoveredFactors?.join(" × ")]],
       [["φ", recoveredKey?.phi], ["d", recoveredKey?.d]],
-      [["Message", recoveredIntercept?.message], ["Padding", "X"]]
+      [["Message", recoveredIntercept?.message], ["Padding", "X retained if present"]]
     ];
     edit = interceptEditor();
     output = intercept ? metrics(results[clue]) : data("Load a public key and ciphertext.");
@@ -573,8 +573,9 @@ controls.addEventListener("input", event => {
 function syncTypewriter(char) {
   if(active==="encrypt") {
     const letters=message.toUpperCase().replace(/[^A-Z]/g,"");
-    const numbers=[...letters].map(letter=>String(letter.charCodeAt(0)-65).padStart(2,"0")).join(" ");
-    world.live(letters+"\n"+numbers,char);
+    if(!letters) {world.live("",char);return;}
+    const preview=encode(message,key);
+    world.live(preview.groups.join(" · ")+"\n"+preview.values.join(" ")+ (preview.padding?"\nPAD X × "+preview.padding:""),char);
   } else if(active==="decrypt") world.live(decryptInput,char);
 }
 
