@@ -6,7 +6,7 @@ import { parseIntercept, recoverFactors } from "./intercept.js";
 
 const source = "https://github.com/RMIN06/RSA-Project-Discrete-Structures";
 const worked = source + "/blob/570e210a21ef1b814fbca257856d417e84b5365a/output/pdf/RSA%20Part%20A%20-%20Worked%20Hand%20Computations.pdf";
-const readme = source + "/blob/3ecffafb9e9611e9a7b898c69afca419222f78eb/README.md";
+const readme = source + "/blob/main/README.md";
 
 const chapters = {
   vault: "CASE<br>UNKNOWN", notes: "Follow the paper trail.", key: "Forge the key.",
@@ -51,7 +51,7 @@ const keyInput = { p: "", q: "", e: "" };
 let key;
 let active = "vault";
 let noteIndex = 0;
-let message = "Stop!";
+let message = "";
 let encoded;
 let ciphertext = "";
 let decryptInput = "";
@@ -154,7 +154,7 @@ function keyEditor() {
   return '<form class="key-editor">' + keyFields.map(([name, label]) =>
     '<label>' + label + '<input id="key-' + name + '" name="' + name + '" inputmode="numeric" maxlength="' +
     (name === "e" ? 19 : 10) + '" autocomplete="off" value="' + escape(keyInput[name]) +
-    '" placeholder="' + demoKey[name] + '"></label>'
+    '"></label>'
   ).join("") + '<button class="action fallback" type="submit">Assemble</button></form>';
 }
 
@@ -201,7 +201,7 @@ function draw() {
 
   if (active === "notes") {
     edit = "";
-    output = '<h2>A' + (noteIndex + 1) + ' · ' + title + '</h2>' + equations.map(data).join("");
+    output = '<small class="assignment-label">PART A · ASSIGNED COMPUTATIONS</small><h2>A' + (noteIndex + 1) + ' · ' + title + '</h2>' + equations.map(data).join("");
     output += '<div class="note-paging">' + command('←', 'previous-note') + command('→', 'next-note') + '</div>';
   } else if (active === "key") {
     edit = keyEditor();
@@ -350,7 +350,7 @@ function replay() {
   noteIndex = 0;
   key = undefined;
   for (const [name] of keyFields) keyInput[name] = "";
-  message = "Stop!";
+  message = "";
   resetCipher();
   clue = 0;
   navigate("vault");
@@ -388,8 +388,6 @@ async function primary() {
     } else {
       try {
         key = assembleKey();
-        const example = key.n === demoKey.p * demoKey.q && key.e === demoKey.e;
-        if (example) decryptInput = "0981 0461";
         world.setKey(key);
         draw();
         putAway("VERIFIED", () => { world.pulse("key"); reveal(); playSound("reveal"); });
