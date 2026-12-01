@@ -1,40 +1,47 @@
 #include "rsa.h"
 
-unsigned long long mul_mod(unsigned long long a, unsigned long long b, unsigned long long m) {
+// B0: repeated doubling. We avoid multiplying two huge numbers directly.
+unsigned long long mul_mod(unsigned long long a, unsigned long long b,
+                           unsigned long long m) {
     if (m == 0) {
-        throw invalid_argument("zero modulus");
+        throw invalid_argument("The modulus cannot be zero.");
     }
 
-    a %= m;
-    b %= m;
-    unsigned long long result = 0;
+    a = a % m;
+    b = b % m;
+    unsigned long long answer = 0;
+
     while (b > 0) {
         if (b % 2 == 1) {
-            result = (result + a) % m;
+            answer = (answer + a) % m;
         }
         a = (a + a) % m;
-        b /= 2;
+        b = b / 2;
     }
-    return result;
+    return answer;
 }
 
-unsigned long long mod_exp(unsigned long long b, unsigned long long n, unsigned long long m) {
+// B1: repeated squaring, using B0 for each multiplication.
+unsigned long long mod_exp(unsigned long long b, unsigned long long n,
+                           unsigned long long m) {
     if (m == 0) {
-        throw invalid_argument("zero modulus");
+        throw invalid_argument("The modulus cannot be zero.");
     }
 
-    unsigned long long x = 1 % m;
+    unsigned long long answer = 1 % m;
     unsigned long long power = b % m;
+
     while (n > 0) {
         if (n % 2 == 1) {
-            x = mul_mod(x, power, m);
+            answer = mul_mod(answer, power, m);
         }
         power = mul_mod(power, power, m);
-        n /= 2;
+        n = n / 2;
     }
-    return x;
+    return answer;
 }
 
+// B2: keep replacing the pair with the divisor and remainder.
 unsigned long long gcd(unsigned long long a, unsigned long long b) {
     while (b != 0) {
         unsigned long long remainder = a % b;
@@ -44,172 +51,244 @@ unsigned long long gcd(unsigned long long a, unsigned long long b) {
     return a;
 }
 
+// B3: save the divisions, then undo them in reverse order.
 long long extended_gcd(long long a, long long b, long long &s, long long &t) {
-    // Consecutive Fibonacci numbers give the worst case. F(94) exceeds 64 bits.
+    // 96 places are enough for the project's 64-bit numbers.
     long long quotients[96];
     int count = 0;
+
     while (b != 0) {
-        quotients[count++] = a / b;
+        quotients[count] = a / b;
+        count = count + 1;
+
         long long remainder = a % b;
         a = b;
         b = remainder;
     }
-
-    // Start with gcd = 1 * a + 0 * b, then undo the divisions.
+    // a now contains the gcd.
     s = 1;
     t = 0;
+
     while (count > 0) {
-        long long quotient = quotients[--count];
-        long long previous_t = t;
-        t = s - quotient * t;
-        s = previous_t;
+        count = count - 1;
+        long long quotient = quotients[count];
+        long long new_s = t;
+        long long new_t = s - quotient * t;
+        s = new_s;
+        t = new_t;
     }
     return a;
 }
 
+// B4: a*s + m*t = 1 means that s is an inverse of a modulo m.
 unsigned long long mod_inverse(unsigned long long a, unsigned long long m) {
     if (m == 0) {
-        throw invalid_argument("zero modulus");
+        throw invalid_argument("The modulus cannot be zero.");
     }
 
-    long long modulus = static_cast<long long>(m);
+    // Use signed numbers here because the inverse coefficient can be negative.
+    // The project guarantees that m is smaller than 2^63.
+    long long signed_a = a % m;
+    long long signed_m = m;
     long long s;
     long long t;
-    if (extended_gcd(static_cast<long long>(a % m), modulus, s, t) != 1) {
-        throw invalid_argument("no inverse");
-    }
+    long long common_divisor = extended_gcd(signed_a, signed_m, s, t);
 
-    long long remainder = s % modulus;
-    if (remainder < 0) {
-        remainder += modulus;
+    if (common_divisor != 1) {
+        throw invalid_argument("No modular inverse exists.");
     }
-    return static_cast<unsigned long long>(remainder);
+    long long answer = s % signed_m;
+    if (answer < 0) {
+        answer = answer + signed_m;
+    }
+    return answer;
 }
 
+// B5: look for a divisor starting from 2.
 bool is_prime(unsigned long long n) {
     if (n < 2) {
         return false;
     }
-    for (unsigned long long d = 2; d <= n / d; ++d) {
-        if (n % d == 0) {
+
+    unsigned long long divisor = 2;
+    // divisor <= n/divisor is the safe way to write divisor*divisor <= n.
+    while (divisor <= n / divisor) {
+        if (n % divisor == 0) {
             return false;
         }
+        divisor = divisor + 1;
     }
     return true;
 }
 
-void generate_keys(unsigned long long p, unsigned long long q, unsigned long long e, unsigned long long &n, unsigned long long &d) {
-    if (!is_prime(p) || !is_prime(q)) {
-        throw invalid_argument("p and q must be prime");
+// B6: check the inputs, then calculate the two keys.
+void generate_keys(unsigned long long p, unsigned long long q, unsigned long long e,
+                   unsigned long long &n, unsigned long long &d) {
+    if (is_prime(p) == false) {
+        throw invalid_argument("p must be prime.");
+    }
+    if (is_prime(q) == false) {
+        throw invalid_argument("q must be prime.");
     }
     if (p == q) {
-        throw invalid_argument("p and q must be distinct");
+        throw invalid_argument("p and q must be different.");
     }
 
     unsigned long long phi = (p - 1) * (q - 1);
-    if (e <= 1 || e >= phi || gcd(e, phi) != 1) {
-        throw invalid_argument("invalid exponent");
+    if (e <= 1) {
+        throw invalid_argument("e must be greater than 1.");
     }
-    d = mod_inverse(e, phi);
+    if (e >= phi) {
+        throw invalid_argument("e must be smaller than phi.");
+    }
+    if (gcd(e, phi) != 1) {
+        throw invalid_argument("e and phi must be coprime.");
+    }
+
     n = p * q;
+    d = mod_inverse(e, phi);
 }
 
-unsigned long long encrypt(unsigned long long M, unsigned long long n, unsigned long long e) {
+// B7: C = M^e mod n.
+unsigned long long encrypt(unsigned long long M, unsigned long long n,
+                           unsigned long long e) {
     if (M >= n) {
-        throw invalid_argument("plaintext block out of range");
+        throw invalid_argument("The message number must be smaller than n.");
     }
     return mod_exp(M, e, n);
 }
 
-unsigned long long decrypt(unsigned long long C, unsigned long long n, unsigned long long d) {
+// B7: M = C^d mod n.
+unsigned long long decrypt(unsigned long long C, unsigned long long n,
+                           unsigned long long d) {
     if (C >= n) {
-        throw invalid_argument("ciphertext block out of range");
+        throw invalid_argument("The ciphertext number must be smaller than n.");
     }
     return mod_exp(C, d, n);
 }
 
+// B8: find how many letters fit safely in one block.
 int block_size(unsigned long long n) {
     if (n <= 25) {
-        throw invalid_argument("modulus too small for text");
+        throw invalid_argument("n is too small for letter encoding.");
     }
 
-    int k = 1;
-    unsigned long long z = 25;
-    while (k < 9) {
-        z = z * 100 + 25;
-        if (z >= n) {
+    int letters = 1;
+    unsigned long long largest_block = 25;  // Z
+    while (letters < 9) {
+        unsigned long long next_block = largest_block * 100 + 25;
+        if (next_block >= n) {
             break;
         }
-        ++k;
+        largest_block = next_block;
+        letters = letters + 1;
     }
-    return k;
+    return letters;
 }
 
 string encrypt_text(const string &text, unsigned long long n, unsigned long long e) {
-    int k = block_size(n);
-    string cleaned;
-    for (char character : text) {
-        if (character >= 'A' && character <= 'Z') {
-            cleaned += character;
-        } else if (character >= 'a' && character <= 'z') {
-            cleaned += static_cast<char>('A' + (character - 'a'));
+    int letters_per_block = block_size(n);
+    string cleaned = "";
+    int text_length = text.length();
+
+    // Step 1: change lower-case letters to upper case and keep only A-Z.
+    for (int i = 0; i < text_length; i = i + 1) {
+        char character = text[i];
+        if (character >= 'a' && character <= 'z') {
+            character = character - 'a' + 'A';
         }
-    }
-    while (cleaned.size() % k != 0) {
-        cleaned += 'X';
+        if (character >= 'A' && character <= 'Z') {
+            cleaned = cleaned + character;
+        }
     }
 
-    string ciphertext;
-    const auto width = to_string(n).length();
-    for (string::size_type i = 0; i < cleaned.size(); i += k) {
-        unsigned long long M = 0;
-        for (int j = 0; j < k; ++j) {
-            M = M * 100 + (cleaned[i + j] - 'A');
+    // Step 2: finish the last group with X if needed.
+    while (cleaned.length() % letters_per_block != 0) {
+        cleaned = cleaned + 'X';
+    }
+
+    string ciphertext = "";
+    string modulus_text = to_string(n);
+    int cleaned_length = cleaned.length();
+
+    for (int i = 0; i < cleaned_length; i = i + letters_per_block) {
+        // Step 3: A=00, B=01, ... Z=25. For example ST becomes 1819.
+        unsigned long long message_number = 0;
+        for (int j = 0; j < letters_per_block; j = j + 1) {
+            int letter_number = cleaned[i + j] - 'A';
+            message_number = message_number * 100 + letter_number;
         }
-        string block = to_string(encrypt(M, n, e));
-        if (i != 0) {
-            ciphertext += ' ';
+
+        // Step 4: encrypt this one number.
+        unsigned long long cipher_number = encrypt(message_number, n, e);
+        string block = to_string(cipher_number);
+
+        // Step 5: add leading zeroes to make every block equally wide.
+        while (block.length() < modulus_text.length()) {
+            block = '0' + block;
         }
-        ciphertext.append(width - block.length(), '0');
-        ciphertext += block;
+
+        // Step 6: separate the encrypted blocks with spaces.
+        if (ciphertext != "") {
+            ciphertext = ciphertext + ' ';
+        }
+        ciphertext = ciphertext + block;
     }
     return ciphertext;
 }
 
 string decrypt_text(const string &blocks, unsigned long long n, unsigned long long d) {
-    int k = block_size(n);
-    string plaintext;
-    unsigned long long num = 0;
-    bool has_digits = false;
-    for (string::size_type i = 0; i <= blocks.size(); ++i) {
-        if (i == blocks.size() || blocks[i] == ' ') {
-            if (has_digits) {
-                unsigned long long M = decrypt(num, n, d);
-                string block(k, 'A');
-                for (int j = k; j > 0; --j) {
-                    unsigned long long letter = M % 100;
-                    if (letter > 25) {
-                        throw invalid_argument("invalid decoded letter");
+    int letters_per_block = block_size(n);
+    int text_length = blocks.length();
+    unsigned long long number = 0;
+    string plaintext = "";
+    bool reading_number = false;
+
+    // Go one extra step to process the last number, even without a final space.
+    for (int i = 0; i <= text_length; i = i + 1) {
+        char character = ' ';
+        if (i < text_length) {
+            character = blocks[i];
+        }
+
+        if (character == ' ') {
+            if (reading_number == true) {
+                unsigned long long message_number = decrypt(number, n, d);
+                string group = "";
+
+                // Read the last two digits first, so put each letter at the front.
+                for (int j = 0; j < letters_per_block; j = j + 1) {
+                    unsigned long long letter_number = message_number % 100;
+                    if (letter_number > 25) {
+                        throw invalid_argument("This number does not decode to a letter.");
                     }
-                    block[j - 1] = static_cast<char>('A' + letter);
-                    M /= 100;
+                    char letter = 'A' + letter_number;
+                    group = letter + group;
+                    message_number = message_number / 100;
                 }
-                plaintext += block;
-                num = 0;
-                has_digits = false;
+                if (message_number != 0) {
+                    throw invalid_argument("The decoded number is too large for this block.");
+                }
+                plaintext = plaintext + group;
+                number = 0;
+                reading_number = false;
             }
         } else {
-            char character = blocks[i];
             if (character < '0' || character > '9') {
-                throw invalid_argument("invalid ciphertext digit");
+                throw invalid_argument("Ciphertext must contain digits and spaces only.");
             }
-            unsigned long long digit = character - '0';
-            if (num > (n - 1 - digit) / 10) {
-                throw invalid_argument("ciphertext block out of range");
+
+            // Check before multiplying so a very long input cannot overflow.
+            if (number > n / 10) {
+                throw invalid_argument("The ciphertext number must be smaller than n.");
             }
-            num = num * 10 + digit;
-            has_digits = true;
+            int digit = character - '0';
+            number = number * 10 + digit;
+            if (number >= n) {
+                throw invalid_argument("The ciphertext number must be smaller than n.");
+            }
+            reading_number = true;
         }
     }
-    return plaintext;
+    return plaintext;  // Keep padding X letters, as required by the project.
 }
