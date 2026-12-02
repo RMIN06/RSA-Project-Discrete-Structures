@@ -1,54 +1,139 @@
-# RSA Project
+<div align="center">
 
-Part A was done and submitted to teacher and was done by hand. Part B implements the same
-operations in C++17: modular arithmetic, the Euclidean algorithm, modular
-inverses, and RSA encryption and decryption.
+<img src="website/dist/photos/blood.png" width="90" alt="Blood-spattered case mark">
 
-## How RSA works
+# INVESTIGATION LOCKER
 
-Choose distinct primes `p` and `q`. Compute `n = p * q` and
-`phi = (p - 1) * (q - 1)`. The public exponent `e` must be coprime with
-`phi`. The extended Euclidean algorithm finds the private exponent `d`,
-the inverse of `e` modulo `phi`.
+**Discrete Structures · Course Final Project**
 
-The program cleans the message, groups its letters into blocks, and encodes
-each letter as two digits from `00` for A through `25` for Z. It pads the
-last block with X when needed. It encrypts each number `M` as
-`C = M^e mod n` and decrypts with `M = C^d mod n`. Repeated squaring
-keeps powers small, and repeated doubling keeps intermediate products
-within the assignment's 64-bit limits.
+A sealed vault. A paper trail. An intercepted message.<br>
+The evidence is encrypted. The way through is number theory.
 
-## Build and run
+**CASE STATUS: CLOSED — FULL MARKS IN PROJECT EVALUATION**
 
-In the project directory, run these in PowerShell on Windows with C++17 GCC.
+[Run the investigation](#open-the-case) · [Inspect the C++](rsa.cpp) · [Read the handwritten computations](output/pdf/RSA%20Part%20A%20-%20Worked%20Hand%20Computations.pdf)
+
+</div>
+
+---
+
+## The case
+
+Investigation Locker turns our Discrete Structures final project into a cryptographic investigation. We worked through RSA by hand, implemented its arithmetic in C++17, and built a static website where the same ideas unfold through a vault, evidence files, a typewriter and a rotary telephone.
+
+The site follows a bloody, mysterious investigation theme: dark metal, parchment, scattered blood marks, flickering horror lettering and sound from the room around you. The objects are photographs brought into the scene through layered animation. You enter the primes, choose the exponent and write the message; the calculations follow your inputs.
+
+## Follow the evidence
+
+| Scene | Your next move |
+| --- | --- |
+| **01 · The vault** | Initiate the investigation. Watch the wheel turn, the door open and the camera enter through a white exposure transition. |
+| **02 · The drawer** | Move into the archive. Inspect seven separate evidence files covering the handwritten Part A computations. Only the file under inspection lifts. |
+| **03 · The key lab** | Open the `p`, `q` and `e` files. Supply distinct primes and a valid exponent to generate the public and private keys. |
+| **04 · The typewriter** | Write a message. Watch its letter groups, numeric encoding and ciphertext appear on the actual paper in the photograph. |
+| **05 · The recovery** | Decrypt the ciphertext and recover the message on the same paper. |
+| **06 · The telephone** | Load a public key and intercepted ciphertext. Find the factors, dial for the private exponent and hear the recovered transmission spoken aloud. |
+| **07 · The debrief** | Review the results of your investigation, then reopen the case if you want another run. |
+
+<table>
+  <tr>
+    <td align="center"><img src="website/dist/photos/evidence-vault.jpg" width="200" alt="The photographed vault"><br><strong>THE LOCK</strong></td>
+    <td align="center"><img src="website/dist/photos/typewriter-cutout.png" width="340" alt="The photographed typewriter and its paper"><br><strong>THE TRANSCRIPT</strong></td>
+    <td align="center"><img src="website/dist/photos/evidence-phone.jpg" width="250" alt="The photographed rotary telephone"><br><strong>THE INTERCEPT</strong></td>
+  </tr>
+</table>
+
+The title uses the dripping **Nosifer** font in ivory and parchment tones. Blood-stained controls, magnifying-glass cursors, click splatters and a synthesized sinister laugh carry the theme through the interactions. The Sound control mutes the room and effects; reduced-motion settings remove flicker and long camera moves.
+
+## What is inside the locker?
+
+**Part A — the handwritten evidence.** Modular arithmetic, repeated squaring, Euclid and Bézout coefficients, inverses, the Chinese Remainder Theorem, Fermat's theorem and RSA computations. The worked solution PDF is included in [`output/pdf/`](output/pdf/).
+
+**Part B — the C++ implementation.** The arithmetic is implemented step by step: repeated doubling for modular multiplication, repeated squaring for powers, Euclid for the gcd, division followed by backward substitution for Bézout coefficients, modular inverses, trial-division primality checks, key generation, text encoding, encryption and decryption. The final program also recovers the factors and message for the public case supplied in B10.
+
+**The website — the investigation.** A static JavaScript walkthrough with browser-side RSA calculations, photographic 3D interactions, GSAP and Motion animation, atmospheric audio and a spoken final transmission. It runs separately from the C++ programs; the browser performs its own calculations using `BigInt`.
+
+Methods follow the project brief and Kenneth H. Rosen, *Discrete Mathematics and Its Applications*, 7th edition, sections 4.1–4.4 and 4.6.
+
+## The mathematics behind the lock
+
+Choose distinct primes `p` and `q`, then calculate:
+
+```text
+n   = p × q
+phi = (p − 1) × (q − 1)
+
+Choose e with 1 < e < phi and gcd(e, phi) = 1.
+Find d so that e × d ≡ 1 (mod phi).
+
+Public key:  (n, e)
+Private key: d
+
+Encrypt: C = M^e mod n
+Decrypt: M = C^d mod n
+```
+
+Letters become two-digit numbers: `A = 00` through `Z = 25`. The program selects a safe block size, removes nonletters, converts lowercase letters to uppercase and pads the last group with `X` when needed. The decoder keeps that padding, as required by the assignment.
+
+### One message through the system
+
+Enter `43 59 13` for `p q e` and `Stop!` as the message:
+
+```text
+Cleaned message    STOP
+Public key         n = 2537, e = 13
+Private exponent   d = 937
+Letter groups      ST | OP
+Plaintext numbers  1819 | 1415
+Ciphertext         2081 2182
+Recovered message  STOP
+```
+
+For the phone investigation, the browser accepts your own public modulus, exponent and ciphertext. You can also explicitly load your newly encrypted message or the instructor's B10 case. The Part A evidence and B10 ciphertext are assigned question data; recovered keys and messages are calculated.
+
+## Open the case
+
+### Run the C++ programs
+
+You need a C++17-capable GCC compiler. From the repository root, run these commands in PowerShell:
 
 ```powershell
+# Check the assignment's expected answers.
 g++ -std=c++17 -O2 rsa.cpp test_rsa.cpp -o test_rsa.exe
 .\test_rsa.exe
 
+# Enter your own primes, exponent and message.
 g++ -std=c++17 -O2 rsa.cpp demo.cpp -o demo.exe
 .\demo.exe
 
+# Solve the public-key interception supplied in B10.
 g++ -std=c++17 -O2 rsa.cpp break_key.cpp -o break_key.exe
 .\break_key.exe
 ```
 
-On Linux or macOS, omit `.exe` from the output names and use `./test_rsa`,
-`./demo`, and `./break_key` to run them.
+On Linux or macOS, omit `.exe` from the output names and run them with `./test_rsa`, `./demo` and `./break_key`.
 
-## Demonstration
+The C++ source directly includes only `<iostream>` and uses `using namespace std;`. It uses ordinary indexed loops and a fixed quotient array, without vectors, crypto libraries or command-line flags. `unsigned long long` holds the large positive RSA values; `long long` also allows the negative coefficients used in back substitution.
 
-1. Run `test_rsa`. It runs the assertions in the brief and prints
-   `All tests passed.`
-2. Run `demo`. Enter `42 59 13` first to show that a composite value is
-   rejected. Then enter `43 59 13` and the message `Stop!`. The demo shows
-   the public key `(2537, 13)`, private exponent `937`, plaintext blocks
-   `1819 1415`, ciphertext `2081 2182`, and recovered message `STOP`.
-3. Run `break_key`. Explain that trial division finds the factors of the
-   assignment's small modulus. The factors give `phi`, which lets the
-   program calculate `d` and decrypt the supplied ciphertext.
+### Enter the website
 
-## Toy-key output
+You need Node.js with npm, plus Python for the local static server:
+
+```powershell
+cd website
+npm ci
+npm test
+npm run build
+python -m http.server 4173 --directory dist
+```
+
+Open [localhost:4173](http://localhost:4173). Turn on sound before listening to the final phone transmission. Speech uses a voice available in your browser or device.
+
+For static hosting, publish **`website/dist/`**. It contains the page, compiled script, styles, photographs and locally hosted font. More presentation and implementation details are in the [website README](website/README.md).
+
+## The intercepted case: B10
+
+`break_key.cpp` starts with the public key and ciphertext supplied in the assignment. Trial division recovers the factors; the program then calculates the private exponent and decrypts the message.
 
 ```text
 p = 1000003
@@ -57,57 +142,34 @@ Private key: d = 983264276609
 Decrypted: NUMBERTHEORYISFUNX
 ```
 
-The final X is padding retained by the decoder as required in Part B.
+The final `X` is retained padding. These small, factorable keys make the mathematics visible for the course demonstration; this implementation is educational RSA, unsuitable for protecting real secrets.
 
-Methods follow the project brief and Kenneth H. Rosen, *Discrete Mathematics
-and Its Applications*, 7th ed., sections 4.1–4.4 and 4.6.
+## Evidence index
 
-## Website
+| File | What to inspect |
+| --- | --- |
+| [`rsa.h`](rsa.h) | Function declarations, with comments explaining inputs and outputs. |
+| [`rsa.cpp`](rsa.cpp) | The B0–B8 arithmetic, key generation and text operations. |
+| [`demo.cpp`](demo.cpp) | The interactive C++ encryption and decryption demonstration. Start here when reading the code. |
+| [`break_key.cpp`](break_key.cpp) | The four steps of the supplied B10 interception. |
+| [`test_rsa.cpp`](test_rsa.cpp) | Checks against the assignment's expected answers. |
+| [`output/pdf/`](output/pdf/) | Worked Part A hand computations. |
+| [`website/src/`](website/src/) | Browser RSA logic, scene animation, sound and phone speech. |
+| [`website/tests/`](website/tests/) | RSA results, custom intercepts, invalid inputs, cancellation and speech lifecycle checks. |
+| [`website/dist/`](website/dist/) | The static website ready to serve or deploy. |
 
-The static investigation website is in `website/`. See its README for build and
-browser test instructions. The website is unchanged by the C++ simplification.
+## Case team
 
-`demo.exe` accepts your own primes, exponent and message. `break_key.exe` solves
-only the public key and ciphertext supplied in B10 of the assignment; these
-numbers are part of the question. Run it directly without command-line options.
+**Muhammad Ibrahim** and **Muhammad Hassaan Sajid**
 
-## Beginner reading order
+Built as our **Discrete Structures course final project**. Awarded **full marks in the project evaluation**.
 
-1. Start with `demo.cpp`: input, key generation, message, encryption, decryption.
-2. Read `encrypt` and `decrypt` in `rsa.cpp`: each calls `mod_exp`.
-3. Read `gcd`, `is_prime` and `generate_keys` to understand key creation.
-4. Read `mul_mod` and `mod_exp`: repeated doubling and repeated squaring.
-5. Read `extended_gcd` and `mod_inverse`: divisions and back substitution.
-6. Read `encrypt_text` and `decrypt_text`: letters to numbers and back again.
-7. Read `break_key.cpp`: the four steps of the supplied B10 problem.
+The locker, drawer, phone and blood assets were supplied for the project. Additional photography credits remain in the website. The bundled Nosifer font includes its [SIL Open Font License](website/dist/fonts/OFL-Nosifer.txt).
 
-The B0-B8 comments in `rsa.cpp` match the assignment sections.
-`test_rsa.cpp` checks calculated answers against the assignment's expected answers.
-Its `check` function prints the test name if an answer is wrong.
+---
 
-## C++ notation
+<div align="center">
 
-The code uses `unsigned long long` directly for the project's large nonnegative
-integers, rather than a type alias. `long long` holds signed coefficients in the
-Euclidean back substitution. The only directly included standard header is
-`<iostream>`, and `using namespace std;` lets the code use `cout`, `cin`,
-`string` and `getline` without the `std::` prefix. The existing fixed quotient
-array is retained.
+**THE VAULT IS OPEN. THE MESSAGE IS RECOVERED. THE CASE IS CLOSED.**
 
-Useful notation while reading:
-
-- `%` means remainder: `17 % 5` is `2`.
-- `==` compares two values; `=` stores a value.
-- `bool` stores `true` or `false`.
-- `string` stores text, and `text[i]` reads its letter at position `i`, starting at 0.
-- `text.length()` gives the number of characters; `to_string(number)` makes text.
-- `&n` and `&d` in a function's parameter list let it fill the caller's variables.
-- `const string &text` lets a function read existing text without changing it.
-- `throw invalid_argument(...)` reports invalid input. `try`/`catch` lets the demo
-  display that explanation and ask again. `error.what()` reads the explanation.
-
-`unsigned long long` holds large nonnegative whole numbers. An ordinary `int`
-cannot hold the modulus `1000036000099` required by B10. `long long` also allows
-negative values, which are needed for the Euclidean coefficients `s` and `t`.
-These types and the required algorithms stay, but the implementation uses
-ordinary indexed loops, named intermediate values and explicit steps.
+</div>
