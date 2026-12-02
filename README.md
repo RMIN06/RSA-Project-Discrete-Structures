@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="website/dist/photos/blood.png" width="90" alt="Blood-spattered case mark">
-
-# INVESTIGATION LOCKER
+<a href="https://locker-pearl.vercel.app/">
+  <img src="docs/images/vault-cover.jpg" width="1280" alt="Investigation Locker — the deployed vault page with Nosifer horror lettering, dripping ivory text and blood-spattered surroundings">
+</a>
 
 **Discrete Structures · Course Final Project**
 
@@ -11,7 +11,7 @@ The evidence is encrypted. The way through is number theory.
 
 **CASE STATUS: CLOSED — FULL MARKS IN PROJECT EVALUATION**
 
-[Run the investigation](#open-the-case) · [Inspect the C++](rsa.cpp) · [Read the handwritten computations](output/pdf/RSA%20Part%20A%20-%20Worked%20Hand%20Computations.pdf)
+[Enter the live investigation](https://locker-pearl.vercel.app/) · [Inspect the C++](rsa.cpp) · [Read the handwritten computations](output/pdf/RSA%20Part%20A%20-%20Worked%20Hand%20Computations.pdf)
 
 </div>
 
@@ -117,17 +117,20 @@ The C++ source directly includes only `<iostream>` and uses `using namespace std
 
 ### Enter the website
 
-You need Node.js with npm, plus Python for the local static server:
+**[Open Investigation Locker — locker-pearl.vercel.app](https://locker-pearl.vercel.app/)**
+
+The live investigation is deployed on Vercel. Open the vault and follow the case
+in your browser. Turn on sound before listening to the final phone transmission;
+speech uses a voice available in your browser or device.
+
+To rebuild the static website from source, use Node.js with npm:
 
 ```powershell
 cd website
 npm ci
 npm test
 npm run build
-python -m http.server 4173 --directory dist
 ```
-
-Open [localhost:4173](http://localhost:4173). Turn on sound before listening to the final phone transmission. Speech uses a voice available in your browser or device.
 
 For static hosting, publish **`website/dist/`**. It contains the page, compiled script, styles, photographs and locally hosted font. More presentation and implementation details are in the [website README](website/README.md).
 
@@ -157,6 +160,7 @@ The final `X` is retained padding. These small, factorable keys make the mathema
 | [`website/src/`](website/src/) | Browser RSA logic, scene animation, sound and phone speech. |
 | [`website/tests/`](website/tests/) | RSA results, custom intercepts, invalid inputs, cancellation and speech lifecycle checks. |
 | [`website/dist/`](website/dist/) | The static website ready to serve or deploy. |
+| [`docs/images/vault-cover.jpg`](docs/images/vault-cover.jpg) | The README title cover, captured from the deployed vault page. |
 
 ## Case team
 
