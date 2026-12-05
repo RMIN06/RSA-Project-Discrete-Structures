@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://locker-pearl.vercel.app/">
-  <img src="docs/images/vault-cover.jpg" width="1280" alt="Investigation Locker — the deployed vault page with Nosifer horror lettering, dripping ivory text and blood-spattered surroundings">
-</a>
+`CRIMINAL CASE FILE / RSA`
+
+# INVESTIGATION LOCKER
 
 **Discrete Structures · Course Final Project**
 
@@ -160,7 +160,6 @@ The final `X` is retained padding. These small, factorable keys make the mathema
 | [`website/src/`](website/src/) | Browser RSA logic, scene animation, sound and phone speech. |
 | [`website/tests/`](website/tests/) | RSA results, custom intercepts, invalid inputs, cancellation and speech lifecycle checks. |
 | [`website/dist/`](website/dist/) | The static website ready to serve or deploy. |
-| [`docs/images/vault-cover.jpg`](docs/images/vault-cover.jpg) | The README title cover, captured from the deployed vault page. |
 
 ## Case team
 
