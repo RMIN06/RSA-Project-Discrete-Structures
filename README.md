@@ -2,7 +2,7 @@
 
 `CRIMINAL CASE FILE / RSA`
 
-# INVESTIGATION LOCKER
+# ![INVESTIGATION LOCKER](docs/images/investigation-locker-stamp.svg)
 
 **Discrete Structures · Course Final Project**
 
